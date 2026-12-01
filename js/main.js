@@ -14,7 +14,8 @@ const VALID_PAGES = [
   "projects",
   "articles",
   "review",
-  "qna"
+  "qna",
+  "interview"
 ];
 
 const COURSE_PAGES = new Set([
@@ -84,6 +85,11 @@ const PAGE_META = {
     tag: "Help & FAQ",
     heading: "Frequently Asked Questions",
     subtitle: "သင်တန်းတက်ရောက်မှုနှင့် ပတ်သက်၍ အမေးများသော မေးခွန်းများနှင့် အဖြေများ။"
+  },
+  interview: {
+    tag: "Career Prep • Interview Q&A",
+    heading: "Data & BI Workplace Interview Questions",
+    subtitle: "Junior မှ Senior Level အထိ လုပ်ငန်းခွင် အင်တာဗျူး မေးခွန်းများနှင့် စံပြအဖြေများကို Level အလိုက် လေ့လာပါ။"
   }
 };
 
@@ -101,8 +107,12 @@ const TAB_MAP = {
 
 let currentPage = "about";
 let currentDataset = [];
+let interviewDataset = [];
+let interviewLevelFilter = "All";
+let interviewTopicFilter = "All";
 
 document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
   syncAuthNavbar();
   const initialHash = window.location.hash.replace("#", "").trim();
   const target = VALID_PAGES.includes(initialHash) ? initialHash : "about";
@@ -113,6 +123,28 @@ document.addEventListener("DOMContentLoaded", () => {
     loadPage(VALID_PAGES.includes(next) ? next : "about", false);
   });
 });
+
+// Dark / Light Mode Theme System
+function initTheme() {
+  const saved = localStorage.getItem("tis_theme") || "dark";
+  applyTheme(saved);
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.contains("light-mode");
+  const next = isLight ? "dark" : "light";
+  localStorage.setItem("tis_theme", next);
+  applyTheme(next);
+}
+
+function applyTheme(mode) {
+  const isLight = mode === "light";
+  document.body.classList.toggle("light-mode", isLight);
+  const iconEl = document.getElementById("themeToggleIcon");
+  const textEl = document.getElementById("themeToggleLabel");
+  if (iconEl) iconEl.textContent = isLight ? "🌙" : "☀️";
+  if (textEl) textEl.textContent = isLight ? "Dark" : "Light";
+}
 
 function syncAuthNavbar() {
   const authBtn = document.getElementById("navAuthBtn");
@@ -168,6 +200,8 @@ async function loadPage(pageName, updateHash = true) {
     renderMockExcel(view);
   } else if (pageName === "mock_pl300") {
     renderMockPL300(view);
+  } else if (pageName === "interview") {
+    await renderInterviewPage(view);
   } else if (TAB_MAP[pageName]) {
     await renderDynamicJsonPage(view, pageName, TAB_MAP[pageName]);
   }
@@ -220,7 +254,6 @@ function renderAboutOverview(container) {
         </div>
       </div>
 
-      <!-- Direct Action Launchers (Including SQL) -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300">⚡ Direct Access — Courses, Free Resources & Skills Tests</h4>
@@ -281,12 +314,21 @@ function renderAboutOverview(container) {
             </div>
           </button>
 
-          <button type="button" onclick="loadPage('mock_pl300')" class="kpi-card p-5 text-left flex items-start gap-3.5 group sm:col-span-2 lg:col-span-3">
+          <button type="button" onclick="loadPage('mock_pl300')" class="kpi-card p-5 text-left flex items-start gap-3.5 group sm:col-span-2 lg:col-span-2">
             <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-lg shrink-0">🏆</div>
             <div>
               <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">145 Questions • Microsoft Certification</span>
               <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Power BI Analysis Skills စစ်ဆေးမယ် (PL-300 Mock Test ၅ စုံ)</h5>
               <p class="text-xs text-[#94A3B8] mt-1">Prepare Data, Model & DAX, Visualize, Deploy & Full Simulator စာမေးပွဲခန်း</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('interview')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-300 flex items-center justify-center text-lg shrink-0">💼</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-300">Career Prep</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Interview Q&A</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Junior, Mid & Senior အင်တာဗျူး မေးခွန်းများ</p>
             </div>
           </button>
         </div>
@@ -307,6 +349,185 @@ function renderAboutOverview(container) {
   `;
 }
 
+// =========================================================================
+// 💼 INTERVIEW Q&A PAGE (Level + Topic Filters & Think-First Study Mode)
+// =========================================================================
+async function renderInterviewPage(container) {
+  container.innerHTML = `
+    <div class="flex items-center justify-center py-16">
+      <div class="w-8 h-8 border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
+    </div>
+  `;
+
+  interviewLevelFilter = "All";
+  interviewTopicFilter = "All";
+
+  const data = await fetchTabData("Interview", false, (liveData) => {
+    if (currentPage === "interview") {
+      interviewDataset = normalizeInterview(liveData);
+      renderInterviewShell(container);
+    }
+  });
+
+  interviewDataset = normalizeInterview(data);
+  renderInterviewShell(container);
+}
+
+function normalizeInterview(raw) {
+  return (raw || [])
+    .filter((item) => item.Is_Active === true || String(item.Is_Active).toUpperCase() === "TRUE" || item.Is_Active === "" || item.Is_Active === undefined)
+    .sort((a, b) => (parseInt(a.Order, 10) || 999) - (parseInt(b.Order, 10) || 999));
+}
+
+function renderInterviewShell(container) {
+  if (!interviewDataset.length) {
+    container.innerHTML = `<div class="kpi-card p-10 text-center text-sm text-slate-400">Interview မေးခွန်းများ မရှိသေးပါခင်ဗျာ။</div>`;
+    return;
+  }
+
+  const levels = ["All", "Junior", "Mid-Level", "Senior"];
+  const topics = ["All", "Excel", "Power BI", "SQL", "Data Strategy"];
+
+  container.innerHTML = `
+    <div class="space-y-5">
+      <div class="rounded-2xl bg-[#131C31] border border-slate-800/90 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input type="text" id="interviewSearchInput" oninput="applyInterviewFilters()"
+                   placeholder="မေးခွန်း သို့မဟုတ် Keyword (ဥပမာ DAX, JOIN, XLOOKUP) ရှာပါ..."
+                   class="w-full pl-10 pr-4 py-2 rounded-lg bg-[#0B1220] border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition" />
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-400 tabular-nums">
+            <span>Showing <strong id="interviewCount" class="text-[#38BDF8]">${interviewDataset.length}</strong> questions</span>
+            <button type="button" onclick="refreshInterviewFromSheet()" class="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-slate-700 hover:border-[#38BDF8] text-[11px] text-slate-300 hover:text-white transition">🔄 Sync DB</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/70">
+          <span class="text-[11px] font-semibold text-slate-400 mr-1">Level:</span>
+          ${levels.map((lv) => `
+            <button type="button" data-level="${lv}" onclick="setInterviewLevel('${lv}')"
+                    class="int-level-pill px-3 py-1 rounded-lg text-xs font-semibold border transition ${lv === 'All' ? 'bg-[#2F80ED] border-[#38BDF8] text-white' : 'bg-[#0B1220]/70 border-slate-800 text-slate-400 hover:text-white'}">
+              ${lv}
+            </button>
+          `).join("")}
+
+          <span class="text-[11px] font-semibold text-slate-400 ml-2 mr-1">Topic:</span>
+          ${topics.map((tp) => `
+            <button type="button" data-topic="${tp}" onclick="setInterviewTopic('${tp}')"
+                    class="int-topic-pill px-3 py-1 rounded-lg text-xs font-semibold border transition ${tp === 'All' ? 'bg-[#0D9488] border-[#0D9488] text-white' : 'bg-[#0B1220]/70 border-slate-800 text-slate-400 hover:text-white'}">
+              ${tp}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div id="interviewGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </div>
+  `;
+
+  applyInterviewFilters();
+}
+
+function setInterviewLevel(lv) {
+  interviewLevelFilter = lv;
+  document.querySelectorAll(".int-level-pill").forEach((b) => {
+    const active = b.dataset.level === lv;
+    b.className = `int-level-pill px-3 py-1 rounded-lg text-xs font-semibold border transition ${active ? 'bg-[#2F80ED] border-[#38BDF8] text-white' : 'bg-[#0B1220]/70 border-slate-800 text-slate-400 hover:text-white'}`;
+  });
+  applyInterviewFilters();
+}
+
+function setInterviewTopic(tp) {
+  interviewTopicFilter = tp;
+  document.querySelectorAll(".int-topic-pill").forEach((b) => {
+    const active = b.dataset.topic === tp;
+    b.className = `int-topic-pill px-3 py-1 rounded-lg text-xs font-semibold border transition ${active ? 'bg-[#0D9488] border-[#0D9488] text-white' : 'bg-[#0B1220]/70 border-slate-800 text-slate-400 hover:text-white'}`;
+  });
+  applyInterviewFilters();
+}
+
+function applyInterviewFilters() {
+  const grid = document.getElementById("interviewGrid");
+  const countEl = document.getElementById("interviewCount");
+  const q = String(document.getElementById("interviewSearchInput")?.value || "").trim().toLowerCase();
+  if (!grid) return;
+
+  const filtered = interviewDataset.filter((item) => {
+    const lvMatch = interviewLevelFilter === "All" || String(item.Level || "").toLowerCase() === interviewLevelFilter.toLowerCase();
+    const tpMatch = interviewTopicFilter === "All" || String(item.Topic || "").toLowerCase() === interviewTopicFilter.toLowerCase();
+    const qMatch = !q || `${item.Question} ${item.Answer_MD} ${item.Topic} ${item.Level}`.toLowerCase().includes(q);
+    return lvMatch && tpMatch && qMatch;
+  });
+
+  if (countEl) countEl.textContent = filtered.length;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="col-span-full kpi-card p-10 text-center text-sm text-slate-400">ရွေးချယ်ထားသော Filter နှင့် ကိုက်ညီသည့် မေးခွန်း မတွေ့ပါ။</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((item, idx) => {
+    const id = escapeHtml(item.ID || `INT-${idx + 1}`);
+    const level = escapeHtml(item.Level || "Mid-Level");
+    const topic = escapeHtml(item.Topic || "Analytics");
+    const levelColor = level === "Senior"
+      ? "bg-amber-500/15 border-amber-400/35 text-amber-400"
+      : level === "Mid-Level"
+        ? "bg-[#2F80ED]/15 border-[#38BDF8]/30 text-[#38BDF8]"
+        : "bg-[#0D9488]/15 border-[#0D9488]/35 text-[#0D9488]";
+
+    return `
+      <article class="kpi-card p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${levelColor}">${level}</span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300">${topic}</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-500">${id}</span>
+          </div>
+          <h4 class="text-sm sm:text-base font-bold text-[#F8FAFC] leading-snug">${escapeHtml(item.Question)}</h4>
+        </div>
+
+        <div id="ans-${id}" class="hidden text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line bg-[#0B1220]/70 border border-slate-800 rounded-xl p-4">
+          ${escapeHtml(item.Answer_MD)}
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/60">
+          <button type="button" onclick="toggleInterviewAnswer('${id}', this)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white border border-[#38BDF8]/40 transition">
+            <span>👁️ အဖြေကြည့်မည် (Show Answer)</span>
+          </button>
+          <span class="text-[11px] text-slate-500">Think first!</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function toggleInterviewAnswer(id, btn) {
+  const box = document.getElementById(`ans-${id}`);
+  if (!box) return;
+  const isHidden = box.classList.contains("hidden");
+  box.classList.toggle("hidden", !isHidden);
+  btn.querySelector("span").textContent = isHidden ? "🙈 အဖြေပြန်ပိတ်မည် (Hide)" : "👁️ အဖြေကြည့်မည် (Show Answer)";
+}
+
+async function refreshInterviewFromSheet() {
+  const view = document.getElementById("app-view");
+  if (!view) return;
+  const data = await fetchTabData("Interview", true);
+  interviewDataset = normalizeInterview(data);
+  renderInterviewShell(view);
+}
+
+// =========================================================================
+// 📚 COURSE & DYNAMIC TAB RENDERERS
+// =========================================================================
 function buildCourseBannerHtml(firstItem) {
   if (!firstItem) return "";
   const promoFee = formatMMK(firstItem.Promo_Fee_MMK);

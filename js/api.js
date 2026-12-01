@@ -20,10 +20,10 @@ const TAB_TO_JSON = {
   "Reviews": "data/Reviews.json",
   "Q&A": "data/QNA.json",
   "QNA": "data/QNA.json",
+  "Interview": "data/Interview.json",
   "Ads": "data/Ads.json"
 };
 
-// Universal Media Resolver (Strictly Media_Files)
 function resolveMedia(folder, filename) {
   if (!filename || filename === "" || filename === "null" || filename === "undefined") {
     return "Media_Files/branding/logo1.jpg";
@@ -38,9 +38,6 @@ function resolveMedia(folder, filename) {
   return "Media_Files/" + folder + "/" + cleanName;
 }
 
-// Hybrid Fetcher:
-// 1. Returns sessionStorage live cache or Static JSON immediately (<50ms)
-// 2. Silently syncs from Google Sheets (MASTER_API) in the background so Sheet edits auto-update!
 async function fetchTabData(tabName, forceRefresh = false, onLiveUpdate = null) {
   if (!forceRefresh && DATA_CACHE[tabName]) {
     if (onLiveUpdate && !LIVE_SYNCED_TABS[tabName]) {
@@ -49,7 +46,6 @@ async function fetchTabData(tabName, forceRefresh = false, onLiveUpdate = null) 
     return DATA_CACHE[tabName];
   }
 
-  // Check sessionStorage for previously synced live Google Sheet data
   if (!forceRefresh) {
     try {
       const cached = sessionStorage.getItem(`tis_live_${tabName}`);
@@ -66,7 +62,6 @@ async function fetchTabData(tabName, forceRefresh = false, onLiveUpdate = null) 
     } catch (_) {}
   }
 
-  // Force refresh directly from Google Sheet if requested
   if (forceRefresh) {
     const liveData = await fetchLiveSheetOnly(tabName);
     if (liveData && liveData.length > 0) {
@@ -75,7 +70,6 @@ async function fetchTabData(tabName, forceRefresh = false, onLiveUpdate = null) 
     }
   }
 
-  // Load Static JSON first for instant UI
   const jsonPath = TAB_TO_JSON[tabName] || `data/${tabName}.json`;
   let staticData = [];
   try {
@@ -89,7 +83,6 @@ async function fetchTabData(tabName, forceRefresh = false, onLiveUpdate = null) 
     console.warn(`Static JSON load warning (${jsonPath}):`, err);
   }
 
-  // Trigger silent background sync with Google Sheet
   if (onLiveUpdate && !LIVE_SYNCED_TABS[tabName]) {
     syncTabFromLiveSheet(tabName, onLiveUpdate);
   }
@@ -142,10 +135,8 @@ function formatMMK(val) {
   return num.toLocaleString("en-US") + " MMK";
 }
 
-// Store item lookup map for Detail Modal
 window.TIS_ITEM_REGISTRY = window.TIS_ITEM_REGISTRY || {};
 
-// Executive Dark-Mode Card Builder (No per-module price so students don't confuse module vs course fee)
 function createUniversalCardHtml(item, folder, tabName = "") {
   const rawId = item.ID || item.Course_ID || item.Review_ID || item.Article_ID || item.Project_ID || item.Hack_No || item.Video_ID || item.Ad_ID || Math.random().toString(36).substring(2, 8);
   const id = String(rawId).trim();
@@ -184,11 +175,11 @@ function createUniversalCardHtml(item, folder, tabName = "") {
     <article class="kpi-card overflow-hidden flex flex-col justify-between group">
       <div>
         ${hasMedia ? `
-          <div class="relative w-full aspect-video bg-[#0B1220] border-b border-slate-800/80 overflow-hidden cursor-pointer" onclick="openDetailModal('${escapeHtml(regKey)}')">
+          <div class="relative w-full aspect-video bg-[#0B1220] border-b border-slate-800/80 overflow-hidden cursor-pointer media-frame" onclick="openDetailModal('${escapeHtml(regKey)}')">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" loading="lazy"
                  onerror="this.src='Media_Files/branding/logo1.jpg'"
                  class="w-full h-full object-contain group-hover:scale-[1.02] transition duration-300" />
-            <span class="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#0B1220]/85 border border-[#38BDF8]/30 text-[#38BDF8] backdrop-blur-sm">
+            <span class="absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#0B1220]/85 border border-[#38BDF8]/30 text-[#38BDF8] backdrop-blur-sm">
               ${escapeHtml(badge)}
             </span>
           </div>

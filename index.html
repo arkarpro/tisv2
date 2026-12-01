@@ -116,6 +116,85 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-panel { animation: panelFade 260ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+    /* Light Mode Overrides */
+    body.light-mode {
+      background-color: #F1F5F9;
+      color: #0F172A;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(13, 148, 136, 0.06) 0%, transparent 40%);
+    }
+    body.light-mode header,
+    body.light-mode .kpi-card,
+    body.light-mode #detailModal > div,
+    body.light-mode #quickNavModal > div {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      color: #0F172A !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    body.light-mode .media-frame {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    body.light-mode .exec-nav-btn {
+      background-color: #FFFFFF;
+      color: #475569;
+      border-color: #CBD5E1;
+    }
+    body.light-mode .exec-nav-btn:hover:not(.is-active) {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      border-color: #2563EB;
+    }
+    body.light-mode .exec-nav-btn.is-active {
+      color: #FFFFFF !important;
+    }
+    body.light-mode h1, body.light-mode h2, body.light-mode h3,
+    body.light-mode h4, body.light-mode h5, body.light-mode strong {
+      color: #0F172A !important;
+    }
+    body.light-mode header h1,
+    body.light-mode .text-white {
+      color: #0F172A;
+    }
+    body.light-mode .exec-nav-btn.is-active,
+    body.light-mode a.bg-gradient-to-r,
+    body.light-mode button.bg-gradient-to-r,
+    body.light-mode .bg-purple-600 {
+      color: #FFFFFF !important;
+    }
+    body.light-mode .bg-gradient-to-r h5,
+    body.light-mode .bg-gradient-to-r p {
+      color: #FFFFFF !important;
+    }
+    body.light-mode .text-slate-100,
+    body.light-mode .text-slate-200,
+    body.light-mode .text-slate-300 {
+      color: #334155 !important;
+    }
+    body.light-mode .text-slate-400,
+    body.light-mode .text-slate-500 {
+      color: #64748B !important;
+    }
+    body.light-mode footer {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      color: #475569 !important;
+    }
+    body.light-mode input {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+    }
+    body.light-mode #themeToggleBtn,
+    body.light-mode #navAuthBtn {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-[#2F80ED] selection:text-white">
@@ -137,8 +216,14 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#131C31] border border-slate-700/70 text-xs text-slate-300">
           <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse"></span>
-          <span>Live Zoom + Recordings • <strong class="font-medium text-slate-100">V2 Fast Portal</strong></span>
+          <span>Live Zoom + Recordings • <strong class="font-medium text-slate-100">Practical On-Job Learning</strong></span>
         </div>
+
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light Mode"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-slate-700/80 text-xs font-semibold text-slate-200 transition">
+          <span id="themeToggleIcon">☀️</span>
+          <span id="themeToggleLabel">Light</span>
+        </button>
 
         <button type="button" id="navAuthBtn"
                 class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-[#38BDF8]/30 text-xs font-semibold text-slate-100 transition">
@@ -197,6 +282,8 @@
           <button type="button" onclick="loadPage('review')" class="text-slate-400 hover:text-[#38BDF8] transition">Reviews</button>
           <span class="text-slate-700">•</span>
           <button type="button" onclick="loadPage('qna')" class="text-slate-400 hover:text-[#38BDF8] transition">Q&A</button>
+          <span class="text-slate-700">•</span>
+          <button type="button" onclick="loadPage('interview')" class="text-slate-400 hover:text-[#38BDF8] transition font-semibold">💼 Interview</button>
         </div>
       </div>
 
@@ -269,7 +356,7 @@
             Empowering Myanmar's workforce with modern Data Strategy, Excel Automation, Power Query, Power BI, and SQL Analytics practical training.
           </p>
           <div class="flex gap-4 pt-1">
-            <a href="https://www.facebook.com/insights.arkar?mibextid=ZbWKwL" target="_blank" rel="noopener" class="hover:opacity-80 transition" title="Facebook"><img src="Media_Files/branding/facebook.png" alt="Facebook" class="w-6 h-6"></a>
+            <a href="https://www.facebook.com/share/1CBpLMXGzA/" target="_blank" rel="noopener" class="hover:opacity-80 transition" title="Facebook"><img src="Media_Files/branding/facebook.png" alt="Facebook" class="w-6 h-6"></a>
             <a href="https://youtube.com/@theinsightssolution?si=UoU-1s8-hTHZ_av_" target="_blank" rel="noopener" class="hover:opacity-80 transition" title="YouTube"><img src="Media_Files/branding/youtube.png" alt="YouTube" class="w-6 h-6"></a>
             <a href="https://www.linkedin.com/in/arkar-linn-datapro/" target="_blank" rel="noopener" class="hover:opacity-80 transition" title="LinkedIn"><img src="Media_Files/branding/linkedin.png" alt="LinkedIn" class="w-6 h-6"></a>
           </div>
@@ -285,6 +372,7 @@
             <li><a href="#course_powerbi" onclick="loadPage('course_powerbi'); return false;" class="hover:text-[#38BDF8] transition">📈 Power BI Basic to Master</a></li>
             <li><a href="#course_sql" onclick="loadPage('course_sql'); return false;" class="hover:text-[#38BDF8] transition">🗄️ SQL Data Warehouse</a></li>
             <li><a href="#mock_excel" onclick="loadPage('mock_excel'); return false;" class="hover:text-[#38BDF8] transition">📝 Mock Tests (Excel / PL-300)</a></li>
+            <li><a href="#interview" onclick="loadPage('interview'); return false;" class="hover:text-[#38BDF8] transition">💼 Interview Q&A</a></li>
           </ul>
         </div>
 
