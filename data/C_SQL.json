@@ -1,0 +1,19 @@
+[
+  {
+    "Course_ID": "CRS-SQL-01",
+    "Batch_No": "Batch 04",
+    "Title": "SQL for Data Exploration & Data Warehouse",
+    "Subtitle": "SQL",
+    "Duration": "4 Weeks (24 Hours)",
+    "Schedule": "Mon & Wed 7:30 PM - 9:30 PM",
+    "Regular_Fee_MMK": 180000,
+    "Promo_Fee_MMK": 150000,
+    "Image_Name": "progress.webp",
+    "Syllabus_Outline_MD": "Syllabus",
+    "Form_Link": "https://forms.gle/sampleSQL",
+    "Status": "Enrolling Open",
+    "Button_Text": "",
+    "Likes": "",
+    "Comments": ""
+  }
+]

@@ -1,0 +1,451 @@
+// =========================================================================
+// 🌐 The Insights Solution (TIS V2) - Executive Portal Router & Controller
+// =========================================================================
+
+const VALID_PAGES = [
+  "about",
+  "course_excel_biz",
+  "course_data_analysis",
+  "course_powerbi",
+  "course_sql",
+  "excel_hacks",
+  "mock_excel",
+  "mock_pl300",
+  "projects",
+  "articles",
+  "review",
+  "qna"
+];
+
+const PAGE_META = {
+  about: {
+    tag: "Executive Overview",
+    heading: "Welcome to The Insights Solution",
+    subtitle: "Master Power BI, Excel Automation, SQL & Data Strategy with 16+ years of real-world financial & enterprise experience."
+  },
+  course_excel_biz: {
+    tag: "Video Class",
+    heading: "Excel For Business Management",
+    subtitle: "စီးပွားရေးလုပ်ငန်းမရှိမဖြစ် လက်တွေ့ သင်ကြားစနစ် — Bank Statements, Payroll, Inventory & Dynamic Reporting."
+  },
+  course_data_analysis: {
+    tag: "Live Zoom Class",
+    heading: "Data Analysis Full Package in Excel",
+    subtitle: "Excel Master Level Automation Full Package — Power Query, Data Modeling, Pivot Automation & Financial Reconciliation."
+  },
+  course_powerbi: {
+    tag: "Master Class • 22 Modules",
+    heading: "Power BI Basic to Master",
+    subtitle: "Basic မှ Master Level Automated Dashboard တည်ဆောက်သင်တန်း — Power Query, Galaxy Schema, DAX & Enterprise Portals."
+  },
+  course_sql: {
+    tag: "Database & Analytics",
+    heading: "SQL for Data Exploration & Data Warehouse",
+    subtitle: "Relational Database နှင့် SQL Queries များဖြင့် Enterprise Reporting စနစ် တည်ဆောက်ခြင်း။"
+  },
+  excel_hacks: {
+    tag: "Free Resource • 100+ Tips",
+    heading: "Excel 100+ Hacks & Formulas",
+    subtitle: "လုပ်ငန်းခွင်သုံး လက်တွေ့ အသုံးဝင်ဆုံး Excel Hacks & Formula Tips များကို အခမဲ့ လေ့လာပါ။"
+  },
+  mock_excel: {
+    tag: "Skills Evaluation • 100 Questions",
+    heading: "Excel Skills စစ်ဆေးမယ်",
+    subtitle: "Level 1 (Elementary) မှ Level 5 (Professional Master) အထိ မိမိ၏ Excel စွမ်းရည်ကို လက်တွေ့ စစ်ဆေးပါ။"
+  },
+  mock_pl300: {
+    tag: "Certification Simulator • 145 Questions",
+    heading: "Power BI Analysis Skills (PL-300 Mock)",
+    subtitle: "Microsoft Certified: Power BI Data Analyst (PL-300) Domain များအတိုင်း စာမေးပွဲပုံစံ ၅ စုံ ဖြေဆိုစစ်ဆေးပါ။"
+  },
+  projects: {
+    tag: "Portfolio & Case Studies",
+    heading: "Featured Live Data Projects",
+    subtitle: "လက်တွေ့ တည်ဆောက်ထားသော Interactive Web Applications များနှင့် Executive Dashboards များ။"
+  },
+  articles: {
+    tag: "Knowledge Hub",
+    heading: "Data Analytics & Automation Articles",
+    subtitle: "DAX, Power Query နှင့် Business Intelligence ဆိုင်ရာ ဆောင်းပါးများ။"
+  },
+  review: {
+    tag: "Student Testimonials • 60+ Reviews",
+    heading: "Student Reviews & Feedback",
+    subtitle: "သင်တန်းသား/သူများ၏ ရင်ဖွင့်သုံးသပ်ချက်များနှင့် လုပ်ငန်းခွင် အောင်မြင်မှုများ။"
+  },
+  qna: {
+    tag: "Help & FAQ",
+    heading: "Frequently Asked Questions",
+    subtitle: "သင်တန်းတက်ရောက်မှုနှင့် ပတ်သက်၍ အမေးများသော မေးခွန်းများနှင့် အဖြေများ။"
+  }
+};
+
+const TAB_MAP = {
+  course_excel_biz: { tab: "C_EFBM", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
+  course_data_analysis: { tab: "C_DAE", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
+  course_powerbi: { tab: "C_PBI", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
+  course_sql: { tab: "C_SQL", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
+  excel_hacks: { tab: "F_Hacks", folder: "hacks", action: "File ဒေါင်းလုဒ်ရယူရန်" },
+  projects: { tab: "Projects", folder: "projects", action: "Live Demo ကြည့်မည်" },
+  articles: { tab: "F_Article", folder: "articles", action: "ဆောင်းပါး ဖတ်မည်" },
+  review: { tab: "Reviews", folder: "reviews", action: "Viber ဖြင့် မေးမြန်းရန်" },
+  qna: { tab: "Q&A", folder: "qna", action: "Viber ဖြင့် မေးမြန်းရန်" }
+};
+
+let currentPage = "about";
+let currentDataset = [];
+
+document.addEventListener("DOMContentLoaded", () => {
+  syncAuthNavbar();
+  const initialHash = window.location.hash.replace("#", "").trim();
+  const target = VALID_PAGES.includes(initialHash) ? initialHash : "about";
+  loadPage(target, false);
+
+  window.addEventListener("hashchange", () => {
+    const next = window.location.hash.replace("#", "").trim() || "about";
+    loadPage(VALID_PAGES.includes(next) ? next : "about", false);
+  });
+});
+
+function syncAuthNavbar() {
+  const authBtn = document.getElementById("navAuthBtn");
+  const authLabel = document.getElementById("navAuthLabel");
+  if (!authBtn || !authLabel) return;
+
+  if (typeof checkLoginStatus === "function" && checkLoginStatus()) {
+    const name = localStorage.getItem("tis_user_name") || "Student";
+    authLabel.textContent = `${name} (Logout)`;
+    authBtn.onclick = () => {
+      if (confirm("Logout ထွက်လိုပါသလား?")) logoutUser();
+    };
+  } else {
+    authLabel.textContent = "Login / Sign In";
+    authBtn.onclick = () => {
+      if (typeof openLoginModal === "function") openLoginModal();
+    };
+  }
+}
+
+async function loadPage(pageName, updateHash = true) {
+  if (!VALID_PAGES.includes(pageName)) pageName = "about";
+  currentPage = pageName;
+
+  if (updateHash && window.location.hash !== `#${pageName}`) {
+    history.pushState(null, "", `#${pageName}`);
+  }
+
+  // Update active state on Executive Navigator buttons
+  document.querySelectorAll(".exec-nav-btn").forEach((btn) => {
+    const isMatch = btn.dataset.page === pageName;
+    btn.classList.toggle("is-active", isMatch);
+    btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+  });
+
+  // Update Module Header
+  const meta = PAGE_META[pageName] || PAGE_META.about;
+  const tagEl = document.getElementById("moduleTag");
+  const headEl = document.getElementById("moduleHeading");
+  const subEl = document.getElementById("moduleSubtitle");
+  if (tagEl) tagEl.textContent = meta.tag;
+  if (headEl) headEl.textContent = meta.heading;
+  if (subEl) subEl.textContent = meta.subtitle;
+
+  const view = document.getElementById("app-view");
+  if (!view) return;
+
+  // Trigger smooth panel animation
+  view.classList.remove("animate-panel");
+  void view.offsetWidth;
+  view.classList.add("animate-panel");
+
+  if (pageName === "about") {
+    renderAboutOverview(view);
+  } else if (pageName === "mock_excel") {
+    renderMockExcel(view);
+  } else if (pageName === "mock_pl300") {
+    renderMockPL300(view);
+  } else if (TAB_MAP[pageName]) {
+    await renderDynamicJsonPage(view, pageName, TAB_MAP[pageName]);
+  }
+
+  // Scroll smoothly to navigator/content on mobile when switching pages
+  if (updateHash) {
+    const navEl = document.getElementById("pageNavigator");
+    if (navEl) navEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function renderAboutOverview(container) {
+  container.innerHTML = `
+    <div class="space-y-6">
+      <!-- Founder Profile & Bio Card -->
+      <div class="rounded-2xl bg-[#131C31] border border-slate-800/90 p-5 sm:p-7 shadow-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 rounded-xl overflow-hidden bg-[#0B1220] border border-slate-800">
+            <img src="Media_Files/about/profile.jpg" alt="Sayar Arkar Linn"
+                 onerror="this.src='Media_Files/profile.jpg'"
+                 class="w-full h-auto object-contain block mx-auto" />
+          </div>
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-[#0D9488]/15 border border-[#0D9488]/30 text-[#0D9488] text-xs font-semibold">Lead Instructor & Founder</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#2F80ED]/15 border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-semibold">Financial Service Analyst</span>
+              <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">Corporate Data Strategist</span>
+            </div>
+            <h3 class="text-2xl font-bold text-[#F8FAFC]">Arkar Linn</h3>
+            <p class="text-sm text-[#94A3B8] leading-relaxed">
+              ဘဏ္ဍာရေးဝန်ဆောင်မှု လုပ်ငန်းနယ်ပယ်တွင် ၂၀၁၅ ခုနှစ်မှစ၍ Credit Officer, Credit Supervisor, Branch Manager နှင့် Credit Analysis Manager အဖြစ် တာဝန်ယူခဲ့ပြီး PAR Management စနစ်များကို ဒေတာခွဲခြမ်းစိတ်ဖြာမှုဖြင့် အောင်မြင်စွာ ဦးဆောင်ခဲ့သူ ဖြစ်ပါသည်။ ၂၀၁၂ ခုနှစ်မှ စတင်ကာ စုဆောင်းလေ့လာခဲ့သော Data Analysis အသိပညာများကို မြန်မာနိုင်ငံရှိ စီးပွားရေးလုပ်ငန်းများနှင့် လူငယ်များထံ လက်တွေ့ကျကျ မျှဝေပေးလျက်ရှိပါသည်။
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 tabular-nums">
+              <div class="kpi-card p-3.5 text-center">
+                <div class="text-xl font-bold text-[#38BDF8]">16+ Yrs</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Data Experience</div>
+              </div>
+              <div class="kpi-card p-3.5 text-center">
+                <div class="text-xl font-bold text-[#0D9488]">1,500+</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Students Trained</div>
+              </div>
+              <div class="kpi-card p-3.5 text-center">
+                <div class="text-xl font-bold text-[#F8FAFC]">100%</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Hands-on Practical</div>
+              </div>
+              <div class="kpi-card p-3.5 text-center">
+                <div class="text-xl font-bold text-amber-400">5.0 ⭐</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Student Rating</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Direct Action Launchers -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300">⚡ Direct Access — Courses, Free Resources & Skills Tests</h4>
+          <span class="text-xs text-slate-500">Click to launch</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button type="button" onclick="loadPage('course_excel_biz')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-[#0D9488]/20 border border-[#0D9488]/40 text-[#0D9488] flex items-center justify-center text-lg shrink-0">📊</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#0D9488]">Video Class</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Excel For Business Management</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">စီးပွားရေးလုပ်ငန်းမရှိမဖြစ် လက်တွေ့ သင်ကြားစနစ်</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('course_data_analysis')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] flex items-center justify-center text-lg shrink-0">🎓</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">Live Zoom Class</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Data Analysis Full Package in Excel</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Excel Master Level Automation Full Package</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('course_powerbi')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-400 flex items-center justify-center text-lg shrink-0">📈</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Master Class</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Power BI Basic to Master</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Basic မှ Master Level Automated Dashboard တည်ဆောက်သင်တန်း</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('excel_hacks')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-[#0D9488]/20 border border-[#0D9488]/40 text-[#0D9488] flex items-center justify-center text-lg shrink-0">📖</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#0D9488]">Free Resource</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">EXCEL Formula အခမဲ့လေ့လာရန်</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">လုပ်ငန်းခွင်သုံး လက်တွေ့ Formulas & Hacks 100+</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('mock_excel')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] flex items-center justify-center text-lg shrink-0">🎯</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">100 Questions</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Excel Skills စစ်ဆေးမယ်</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Level 1 မှ 5 အထိ လက်တွေ့ စစ်ဆေးခြင်း</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('mock_pl300')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-lg shrink-0">🏆</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">145 Questions</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Power BI Analysis Skills စစ်ဆေးမယ်</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Microsoft Certified PL-300 Mock Test ၅ စုံ ဖြေဆိုရန်</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Viber Direct Inquiry Banner -->
+        <a href="viber://chat?number=%2B959425320949"
+           class="mt-4 rounded-2xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] border border-[#38BDF8]/50 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-[#2F80ED]/25 hover:brightness-110 transition">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-xl shrink-0">💬</div>
+            <div>
+              <h5 class="text-base font-bold text-white">TIS သို့ တိုက်ရိုက်ဆက်သွယ်ရန် (Viber Chat: 09 425 320 949)</h5>
+              <p class="text-xs text-blue-100 mt-0.5">သင်တန်းအပ်နှံမှုနှင့် Corporate Training များအတွက် တိုက်ရိုက် ဆွေးနွေးမေးမြန်းနိုင်ပါသည်</p>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-xl bg-white text-[#1D4ED8] text-xs font-bold shrink-0">Chat on Viber ➔</span>
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+async function renderDynamicJsonPage(container, pageName, cfg) {
+  container.innerHTML = `
+    <div class="flex items-center justify-center py-16">
+      <div class="w-8 h-8 border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
+    </div>
+  `;
+
+  const data = await fetchTabData(cfg.tab);
+  const activeItems = (data || [])
+    .filter((item) => item.Is_Active === true || String(item.Is_Active).toUpperCase() === "TRUE" || item.Status === "Active" || item.Is_Active === "" || item.Is_Active === undefined)
+    .sort((a, b) => (parseInt(a.Order, 10) || 999) - (parseInt(b.Order, 10) || 999));
+
+  currentDataset = activeItems;
+
+  if (activeItems.length === 0) {
+    container.innerHTML = `
+      <div class="kpi-card p-10 text-center text-sm text-slate-400">
+        လက်ရှိတွင် ဖော်ပြရန် အချက်အလက်များ မရှိသေးပါခင်ဗျာ။
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="space-y-5">
+      <!-- Instant 0ms Search & Count Strip -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#131C31] border border-slate-800/90 p-3.5 rounded-xl">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input type="text" id="instantSearchInput" oninput="filterCurrentGrid(this.value, '${cfg.folder}', '${cfg.tab}', '${cfg.action}')"
+                 placeholder="ခေါင်းစဉ် သို့မဟုတ် Keyword ဖြင့် ချက်ချင်းရှာဖွေပါ..."
+                 class="w-full pl-10 pr-4 py-2 rounded-lg bg-[#0B1220] border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition" />
+        </div>
+        <div class="text-xs text-slate-400 tabular-nums px-1">
+          Showing <strong id="visibleCount" class="text-[#38BDF8]">${activeItems.length}</strong> of ${activeItems.length} items
+        </div>
+      </div>
+
+      <div id="dynamicCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${activeItems.map((item) => {
+          if (!item.Action_Text && !item.Button_Text) item.Action_Text = cfg.action;
+          return createUniversalCardHtml(item, cfg.folder, cfg.tab);
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function filterCurrentGrid(query, folder, tabName, defaultAction) {
+  const q = String(query || "").trim().toLowerCase();
+  const grid = document.getElementById("dynamicCardsGrid");
+  const countEl = document.getElementById("visibleCount");
+  if (!grid) return;
+
+  const filtered = !q ? currentDataset : currentDataset.filter((item) => {
+    const hay = [
+      item.Title, item.Subtitle, item.Summary, item.Batch_No,
+      item.Category, item.Tech_Stack, item.Student_Name,
+      item.Course_Taken, item.Question, item.Syllabus_Outline_MD
+    ].filter(Boolean).join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (countEl) countEl.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-span-full kpi-card p-10 text-center text-sm text-slate-400">ရှာဖွေထားသော "${escapeHtml(query)}" နှင့် ကိုက်ညီသည့် အချက်အလက် မတွေ့ပါ။</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((item) => {
+    if (!item.Action_Text && !item.Button_Text) item.Action_Text = defaultAction;
+    return createUniversalCardHtml(item, folder, tabName);
+  }).join("");
+}
+
+function renderMockExcel(container) {
+  const tests = [
+    { no: "1", level: "Level 1: Elementary", title: "Foundations & Essential Formulas", summary: "Formula စတင်နည်း (=), Cell References (C5), SUM, Rows/Columns နှင့် Shortcut များ စစ်ဆေးခြင်း။", count: "20 Questions" },
+    { no: "2", level: "Level 2: Intermediate", title: "Conditional Logic & Lookup Formulas", summary: "IF, Absolute Reference ($), COUNTIF, SUMIF နှင့် VLOOKUP အခြေခံ အသုံးပြုနည်းများ စစ်ဆေးခြင်း။", count: "20 Questions" },
+    { no: "3", level: "Level 3: Upper Intermediate", title: "Advanced Reporting & Modern Lookups", summary: "Pivot Table အနှစ်ချုပ်ခြင်း၊ SUMIFS, INDEX & MATCH, XLOOKUP နှင့် IFERROR စနစ်များ စစ်ဆေးခြင်း။", count: "20 Questions" },
+    { no: "4", level: "Level 4: Advanced", title: "Modern Dynamic Array Formulas", summary: "Spill စနစ်၊ UNIQUE, FILTER, SORT, SORTBY နှင့် SEQUENCE dynamic array ဖော်မြူလာများ စစ်ဆေးခြင်း။", count: "20 Questions" },
+    { no: "5", level: "Level 5: Professional Master", title: "Power Query Automation & M Language", summary: "Power Query ETL လုပ်ငန်းစဉ်၊ M language အခြေခံ၊ Data Transformation နှင့် အလိုအလျောက် သန့်စင်ခြင်း။", count: "20 Questions" }
+  ];
+
+  container.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      ${tests.map((t) => `
+        <div class="kpi-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#0D9488]/15 border border-[#0D9488]/30 text-[#0D9488]">${t.level}</span>
+              <span class="text-[11px] text-slate-400 tabular-nums">${t.count}</span>
+            </div>
+            <h4 class="text-base font-bold text-[#F8FAFC] mb-2">${t.title}</h4>
+            <p class="text-xs text-[#94A3B8] leading-relaxed mb-5">${t.summary}</p>
+          </div>
+          <button type="button" onclick="startExcelQuiz('${t.no}')"
+                  class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-semibold border border-[#38BDF8]/40 transition">
+            စတင်ဖြေဆိုမည် (Start Quiz) ➔
+          </button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderMockPL300(container) {
+  const tests = [
+    { no: "1", part: "Part 1 • 30 Questions", title: "Prepare the Data (25-30%)", summary: "Power Query ETL, Data Profiling, Cleaning, Merging & Appending Queries စစ်ဆေးခြင်း။" },
+    { no: "2", part: "Part 2 • 50 Questions", title: "Model the Data & DAX (25-30%)", summary: "Star Schema Relationships, Cardinality, DAX Measures, CALCULATE & Time Intelligence စစ်ဆေးခြင်း။" },
+    { no: "3", part: "Part 3 • 20 Questions", title: "Visualize and Analyze (25-30%)", summary: "Visual Selection, Bookmarks, Drillthrough, AI Visuals & Anomaly Detection စစ်ဆေးခြင်း။" },
+    { no: "4", part: "Part 4 • 20 Questions", title: "Deploy and Maintain Assets (15-20%)", summary: "Workspace Roles, Row-Level Security (RLS), Power BI Apps & Gateway Auto-Refresh စစ်ဆေးခြင်း။" },
+    { no: "5", part: "Part 5 • 25 Questions", title: "Full PL-300 Exam Simulator", summary: "Domain ၄ ခုလုံးကို စုစည်းစစ်ဆေးထားသော စာမေးပွဲအစစ်ပုံစံ Multi-Domain Mock Test ။" }
+  ];
+
+  container.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      ${tests.map((t) => `
+        <div class="kpi-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#2F80ED]/15 border border-[#38BDF8]/30 text-[#38BDF8] tabular-nums">${t.part}</span>
+            </div>
+            <h4 class="text-base font-bold text-[#F8FAFC] mb-2">${t.title}</h4>
+            <p class="text-xs text-[#94A3B8] leading-relaxed mb-5">${t.summary}</p>
+          </div>
+          <button type="button" onclick="startMockTest('${t.no}')"
+                  class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-semibold border border-[#38BDF8]/40 transition">
+            Start PL-300 Mock Test ➔
+          </button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function toggleQuickNav() {
+  const modal = document.getElementById("quickNavModal");
+  if (!modal) return;
+  if (modal.classList.contains("hidden")) {
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.body.style.overflow = "hidden";
+  } else {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    document.body.style.overflow = "";
+  }
+}
