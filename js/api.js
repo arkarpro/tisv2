@@ -1,8 +1,10 @@
 // =========================================================================
-// 🌐 The Insights Solution (TIS V2) - Static-JSON-First API & Card Engine
+// 🌐 The Insights Solution (TIS V2) - Hybrid Static-JSON + Live Google Sheet Engine
 // =========================================================================
 
+const MASTER_API = "https://script.google.com/macros/s/AKfycbwuwM_avvTVZyYqgXVwzF_IAd5klnlvdmJ13JwBWiByUxXAq7dXKAiuLB5sjSornBfH/exec";
 const DATA_CACHE = {};
+const LIVE_SYNCED_TABS = {};
 
 const TAB_TO_JSON = {
   "SITE_Config": "data/SITE_Config.json",
@@ -36,21 +38,93 @@ function resolveMedia(folder, filename) {
   return "Media_Files/" + folder + "/" + cleanName;
 }
 
-// Fast Static-JSON Fetcher (<100ms via GitHub Pages CDN)
-async function fetchTabData(tabName, forceRefresh = false) {
+// Hybrid Fetcher:
+// 1. Returns sessionStorage live cache or Static JSON immediately (<50ms)
+// 2. Silently syncs from Google Sheets (MASTER_API) in the background so Sheet edits auto-update!
+async function fetchTabData(tabName, forceRefresh = false, onLiveUpdate = null) {
   if (!forceRefresh && DATA_CACHE[tabName]) {
+    if (onLiveUpdate && !LIVE_SYNCED_TABS[tabName]) {
+      syncTabFromLiveSheet(tabName, onLiveUpdate);
+    }
     return DATA_CACHE[tabName];
   }
+
+  // Check sessionStorage for previously synced live Google Sheet data
+  if (!forceRefresh) {
+    try {
+      const cached = sessionStorage.getItem(`tis_live_${tabName}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          DATA_CACHE[tabName] = parsed;
+          if (onLiveUpdate && !LIVE_SYNCED_TABS[tabName]) {
+            syncTabFromLiveSheet(tabName, onLiveUpdate);
+          }
+          return parsed;
+        }
+      }
+    } catch (_) {}
+  }
+
+  // Force refresh directly from Google Sheet if requested
+  if (forceRefresh) {
+    const liveData = await fetchLiveSheetOnly(tabName);
+    if (liveData && liveData.length > 0) {
+      DATA_CACHE[tabName] = liveData;
+      return liveData;
+    }
+  }
+
+  // Load Static JSON first for instant UI
   const jsonPath = TAB_TO_JSON[tabName] || `data/${tabName}.json`;
+  let staticData = [];
   try {
-    const res = await fetch(jsonPath + (forceRefresh ? `?t=${Date.now()}` : ""));
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    DATA_CACHE[tabName] = Array.isArray(data) ? data : (data.data || []);
-    return DATA_CACHE[tabName];
+    const res = await fetch(jsonPath);
+    if (res.ok) {
+      const data = await res.json();
+      staticData = Array.isArray(data) ? data : (data.data || []);
+      DATA_CACHE[tabName] = staticData;
+    }
   } catch (err) {
-    console.warn(`Failed to load ${jsonPath}:`, err);
-    return [];
+    console.warn(`Static JSON load warning (${jsonPath}):`, err);
+  }
+
+  // Trigger silent background sync with Google Sheet
+  if (onLiveUpdate && !LIVE_SYNCED_TABS[tabName]) {
+    syncTabFromLiveSheet(tabName, onLiveUpdate);
+  }
+
+  return staticData;
+}
+
+async function fetchLiveSheetOnly(tabName) {
+  try {
+    const url = `${MASTER_API}?tab=${encodeURIComponent(tabName)}&nocache=1`;
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json && json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
+      LIVE_SYNCED_TABS[tabName] = true;
+      try {
+        sessionStorage.setItem(`tis_live_${tabName}`, JSON.stringify(json.data));
+      } catch (_) {}
+      return json.data;
+    }
+  } catch (err) {
+    console.warn(`Live Sheet sync skipped for [${tabName}]:`, err);
+  }
+  return null;
+}
+
+async function syncTabFromLiveSheet(tabName, onLiveUpdate) {
+  LIVE_SYNCED_TABS[tabName] = true;
+  const liveData = await fetchLiveSheetOnly(tabName);
+  if (liveData && liveData.length > 0) {
+    const prevStr = JSON.stringify(DATA_CACHE[tabName] || []);
+    const nextStr = JSON.stringify(liveData);
+    DATA_CACHE[tabName] = liveData;
+    if (prevStr !== nextStr && typeof onLiveUpdate === "function") {
+      onLiveUpdate(liveData);
+    }
   }
 }
 
@@ -71,7 +145,7 @@ function formatMMK(val) {
 // Store item lookup map for Detail Modal
 window.TIS_ITEM_REGISTRY = window.TIS_ITEM_REGISTRY || {};
 
-// Executive Dark-Mode Card Builder
+// Executive Dark-Mode Card Builder (No per-module price so students don't confuse module vs course fee)
 function createUniversalCardHtml(item, folder, tabName = "") {
   const rawId = item.ID || item.Course_ID || item.Review_ID || item.Article_ID || item.Project_ID || item.Hack_No || item.Video_ID || item.Ad_ID || Math.random().toString(36).substring(2, 8);
   const id = String(rawId).trim();
@@ -97,9 +171,6 @@ function createUniversalCardHtml(item, folder, tabName = "") {
   const rawImg = item.Photo_Name || item.Image_Name || item.Thumbnail_URL || "";
   const imgSrc = resolveMedia(folder, rawImg);
   const hasMedia = rawImg && rawImg !== "progress.jpg" && rawImg !== "progress.webp";
-
-  const promoFee = formatMMK(item.Promo_Fee_MMK);
-  const regFee = formatMMK(item.Regular_Fee_MMK);
 
   const localLikesKey = `tis_like_${regKey}`;
   const isLiked = localStorage.getItem(localLikesKey) === "1";
@@ -134,14 +205,7 @@ function createUniversalCardHtml(item, folder, tabName = "") {
           <h4 class="text-base font-bold text-[#F8FAFC] leading-snug mb-2 group-hover:text-[#38BDF8] transition cursor-pointer" onclick="openDetailModal('${escapeHtml(regKey)}')">
             ${escapeHtml(title)}
           </h4>
-          ${summary ? `<p class="text-xs text-[#94A3B8] leading-relaxed line-clamp-3 mb-3">${escapeHtml(summary)}</p>` : ""}
-
-          ${(promoFee || regFee) ? `
-            <div class="flex items-baseline gap-2.5 pt-2 border-t border-slate-800/70 tabular-nums">
-              ${promoFee ? `<span class="text-sm font-bold text-[#0D9488]">${escapeHtml(promoFee)}</span>` : ""}
-              ${(regFee && regFee !== promoFee) ? `<span class="text-xs text-slate-500 line-through">${escapeHtml(regFee)}</span>` : ""}
-            </div>
-          ` : ""}
+          ${summary ? `<p class="text-xs text-[#94A3B8] leading-relaxed line-clamp-3">${escapeHtml(summary)}</p>` : ""}
         </div>
       </div>
 
@@ -222,7 +286,7 @@ function openDetailModal(regKey) {
   const metaParts = [];
   if (item.Duration) metaParts.push(`⏱️ ${item.Duration}`);
   if (item.Schedule) metaParts.push(`📅 ${item.Schedule}`);
-  if (item.Promo_Fee_MMK) metaParts.push(`💳 Promo: ${formatMMK(item.Promo_Fee_MMK)}`);
+  if (item.Promo_Fee_MMK) metaParts.push(`💳 သင်တန်းကြေး: ${formatMMK(item.Promo_Fee_MMK)}`);
   metaEl.textContent = metaParts.join("  •  ");
 
   const cta = document.getElementById("detailModalCta");

@@ -17,6 +17,13 @@ const VALID_PAGES = [
   "qna"
 ];
 
+const COURSE_PAGES = new Set([
+  "course_excel_biz",
+  "course_data_analysis",
+  "course_powerbi",
+  "course_sql"
+]);
+
 const PAGE_META = {
   about: {
     tag: "Executive Overview",
@@ -39,9 +46,9 @@ const PAGE_META = {
     subtitle: "Basic မှ Master Level Automated Dashboard တည်ဆောက်သင်တန်း — Power Query, Galaxy Schema, DAX & Enterprise Portals."
   },
   course_sql: {
-    tag: "Database & Analytics",
+    tag: "Database & Analytics • 57 Modules",
     heading: "SQL for Data Exploration & Data Warehouse",
-    subtitle: "Relational Database နှင့် SQL Queries များဖြင့် Enterprise Reporting စနစ် တည်ဆောက်ခြင်း။"
+    subtitle: "Relational Database နှင့် SQL Queries များဖြင့် Enterprise Data Warehouse & Business Analytics စနစ် တည်ဆောက်ခြင်း။"
   },
   excel_hacks: {
     tag: "Free Resource • 100+ Tips",
@@ -134,14 +141,12 @@ async function loadPage(pageName, updateHash = true) {
     history.pushState(null, "", `#${pageName}`);
   }
 
-  // Update active state on Executive Navigator buttons
   document.querySelectorAll(".exec-nav-btn").forEach((btn) => {
     const isMatch = btn.dataset.page === pageName;
     btn.classList.toggle("is-active", isMatch);
     btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
   });
 
-  // Update Module Header
   const meta = PAGE_META[pageName] || PAGE_META.about;
   const tagEl = document.getElementById("moduleTag");
   const headEl = document.getElementById("moduleHeading");
@@ -153,7 +158,6 @@ async function loadPage(pageName, updateHash = true) {
   const view = document.getElementById("app-view");
   if (!view) return;
 
-  // Trigger smooth panel animation
   view.classList.remove("animate-panel");
   void view.offsetWidth;
   view.classList.add("animate-panel");
@@ -168,7 +172,6 @@ async function loadPage(pageName, updateHash = true) {
     await renderDynamicJsonPage(view, pageName, TAB_MAP[pageName]);
   }
 
-  // Scroll smoothly to navigator/content on mobile when switching pages
   if (updateHash) {
     const navEl = document.getElementById("pageNavigator");
     if (navEl) navEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -178,7 +181,6 @@ async function loadPage(pageName, updateHash = true) {
 function renderAboutOverview(container) {
   container.innerHTML = `
     <div class="space-y-6">
-      <!-- Founder Profile & Bio Card -->
       <div class="rounded-2xl bg-[#131C31] border border-slate-800/90 p-5 sm:p-7 shadow-xl">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-5 rounded-xl overflow-hidden bg-[#0B1220] border border-slate-800">
@@ -218,7 +220,7 @@ function renderAboutOverview(container) {
         </div>
       </div>
 
-      <!-- 7 Direct Action Launchers -->
+      <!-- Direct Action Launchers (Including SQL) -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300">⚡ Direct Access — Courses, Free Resources & Skills Tests</h4>
@@ -252,6 +254,15 @@ function renderAboutOverview(container) {
             </div>
           </button>
 
+          <button type="button" onclick="loadPage('course_sql')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-lg shrink-0">🗄️</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">57 Modules • Master</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">SQL for Data Exploration & Warehouse</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Database, Window Functions, Query Tuning & Data Warehouse</p>
+            </div>
+          </button>
+
           <button type="button" onclick="loadPage('excel_hacks')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
             <div class="w-10 h-10 rounded-xl bg-[#0D9488]/20 border border-[#0D9488]/40 text-[#0D9488] flex items-center justify-center text-lg shrink-0">📖</div>
             <div>
@@ -270,17 +281,16 @@ function renderAboutOverview(container) {
             </div>
           </button>
 
-          <button type="button" onclick="loadPage('mock_pl300')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+          <button type="button" onclick="loadPage('mock_pl300')" class="kpi-card p-5 text-left flex items-start gap-3.5 group sm:col-span-2 lg:col-span-3">
             <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-lg shrink-0">🏆</div>
             <div>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">145 Questions</span>
-              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Power BI Analysis Skills စစ်ဆေးမယ်</h5>
-              <p class="text-xs text-[#94A3B8] mt-1">Microsoft Certified PL-300 Mock Test ၅ စုံ ဖြေဆိုရန်</p>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">145 Questions • Microsoft Certification</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Power BI Analysis Skills စစ်ဆေးမယ် (PL-300 Mock Test ၅ စုံ)</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Prepare Data, Model & DAX, Visualize, Deploy & Full Simulator စာမေးပွဲခန်း</p>
             </div>
           </button>
         </div>
 
-        <!-- Viber Direct Inquiry Banner -->
         <a href="viber://chat?number=%2B959425320949"
            class="mt-4 rounded-2xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] border border-[#38BDF8]/50 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-[#2F80ED]/25 hover:brightness-110 transition">
           <div class="flex items-center gap-4">
@@ -297,32 +307,68 @@ function renderAboutOverview(container) {
   `;
 }
 
-async function renderDynamicJsonPage(container, pageName, cfg) {
-  container.innerHTML = `
-    <div class="flex items-center justify-center py-16">
-      <div class="w-8 h-8 border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
+function buildCourseBannerHtml(firstItem) {
+  if (!firstItem) return "";
+  const promoFee = formatMMK(firstItem.Promo_Fee_MMK);
+  const regFee = formatMMK(firstItem.Regular_Fee_MMK);
+  const duration = firstItem.Duration || "";
+  const schedule = firstItem.Schedule || "";
+  const formLink = firstItem.Form_Link || "viber://chat?number=%2B959425320949";
+  const btnText = firstItem.Button_Text || "သင်တန်း အပ်နှံရန်";
+
+  return `
+    <div class="rounded-2xl bg-gradient-to-r from-[#131C31] via-[#18243E] to-[#131C31] border border-[#38BDF8]/30 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6 tabular-nums">
+        ${(promoFee || regFee) ? `
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Full Course Fee (သင်တန်းကြေး)</span>
+            <div class="flex items-baseline gap-2.5 mt-0.5">
+              ${promoFee ? `<span class="text-xl sm:text-2xl font-bold text-[#0D9488]">${escapeHtml(promoFee)}</span>` : ""}
+              ${(regFee && regFee !== promoFee) ? `<span class="text-sm text-slate-500 line-through">${escapeHtml(regFee)}</span>` : ""}
+            </div>
+          </div>
+        ` : ""}
+        ${duration ? `
+          <div class="border-l border-slate-700/80 pl-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Duration</span>
+            <span class="text-sm font-semibold text-[#F8FAFC] mt-0.5 block">⏱️ ${escapeHtml(duration)}</span>
+          </div>
+        ` : ""}
+        ${schedule ? `
+          <div class="border-l border-slate-700/80 pl-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Schedule</span>
+            <span class="text-sm font-semibold text-[#38BDF8] mt-0.5 block">📅 ${escapeHtml(schedule)}</span>
+          </div>
+        ` : ""}
+      </div>
+
+      <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+         class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs sm:text-sm font-bold border border-[#38BDF8]/50 shadow-lg shadow-[#2F80ED]/25 transition shrink-0">
+        <span>💬 ${escapeHtml(btnText)}</span>
+        <span>➔</span>
+      </a>
     </div>
   `;
+}
 
-  const data = await fetchTabData(cfg.tab);
-  const activeItems = (data || [])
+function renderListIntoView(container, pageName, cfg, rawData) {
+  const activeItems = (rawData || [])
     .filter((item) => item.Is_Active === true || String(item.Is_Active).toUpperCase() === "TRUE" || item.Status === "Active" || item.Is_Active === "" || item.Is_Active === undefined)
     .sort((a, b) => (parseInt(a.Order, 10) || 999) - (parseInt(b.Order, 10) || 999));
 
   currentDataset = activeItems;
 
   if (activeItems.length === 0) {
-    container.innerHTML = `
-      <div class="kpi-card p-10 text-center text-sm text-slate-400">
-        လက်ရှိတွင် ဖော်ပြရန် အချက်အလက်များ မရှိသေးပါခင်ဗျာ။
-      </div>
-    `;
+    container.innerHTML = `<div class="kpi-card p-10 text-center text-sm text-slate-400">လက်ရှိတွင် ဖော်ပြရန် အချက်အလက်များ မရှိသေးပါခင်ဗျာ။</div>`;
     return;
   }
 
+  const courseBannerHtml = COURSE_PAGES.has(pageName) ? buildCourseBannerHtml(activeItems[0]) : "";
+
   container.innerHTML = `
     <div class="space-y-5">
-      <!-- Instant 0ms Search & Count Strip -->
+      ${courseBannerHtml}
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#131C31] border border-slate-800/90 p-3.5 rounded-xl">
         <div class="relative flex-1 max-w-md">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -332,8 +378,12 @@ async function renderDynamicJsonPage(container, pageName, cfg) {
                  placeholder="ခေါင်းစဉ် သို့မဟုတ် Keyword ဖြင့် ချက်ချင်းရှာဖွေပါ..."
                  class="w-full pl-10 pr-4 py-2 rounded-lg bg-[#0B1220] border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition" />
         </div>
-        <div class="text-xs text-slate-400 tabular-nums px-1">
-          Showing <strong id="visibleCount" class="text-[#38BDF8]">${activeItems.length}</strong> of ${activeItems.length} items
+        <div class="flex items-center gap-3 text-xs text-slate-400 tabular-nums px-1">
+          <span>Showing <strong id="visibleCount" class="text-[#38BDF8]">${activeItems.length}</strong> of ${activeItems.length} items</span>
+          <button type="button" onclick="refreshCurrentTabFromSheet('${pageName}')" title="Sync latest from Google Sheet"
+                  class="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-slate-700 hover:border-[#38BDF8] text-[11px] text-slate-300 hover:text-white transition">
+            🔄 Sync DB
+          </button>
         </div>
       </div>
 
@@ -345,6 +395,33 @@ async function renderDynamicJsonPage(container, pageName, cfg) {
       </div>
     </div>
   `;
+}
+
+async function renderDynamicJsonPage(container, pageName, cfg) {
+  container.innerHTML = `
+    <div class="flex items-center justify-center py-16">
+      <div class="w-8 h-8 border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
+    </div>
+  `;
+
+  const data = await fetchTabData(cfg.tab, false, (liveData) => {
+    if (currentPage === pageName) {
+      const searchEl = document.getElementById("instantSearchInput");
+      if (!searchEl || !searchEl.value.trim()) {
+        renderListIntoView(container, pageName, cfg, liveData);
+      }
+    }
+  });
+
+  renderListIntoView(container, pageName, cfg, data);
+}
+
+async function refreshCurrentTabFromSheet(pageName) {
+  const cfg = TAB_MAP[pageName];
+  const view = document.getElementById("app-view");
+  if (!cfg || !view) return;
+  const data = await fetchTabData(cfg.tab, true);
+  renderListIntoView(view, pageName, cfg, data);
 }
 
 function filterCurrentGrid(query, folder, tabName, defaultAction) {
