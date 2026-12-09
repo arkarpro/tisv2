@@ -187,52 +187,66 @@ function applyTheme(mode) {
   if (textEl) textEl.textContent = isLight ? "Dark" : "Light";
 }
 
-let activeMegaSection = null;
+const NAV_GROUPS = {
+  courses: ["course_excel_basic", "course_excel_biz", "course_data_analysis", "course_powerbi", "course_sql"],
+  resources: ["excel_hacks", "mock_excel", "mock_pl300", "projects", "interview"],
+  community: ["review", "qna"]
+};
 
-function toggleNavMegaMenu(sectionKey) {
-  const mega = document.getElementById("navMegaMenu");
-  const mobile = document.getElementById("mobileNavDrawer");
-  const authDrop = document.getElementById("navAuthDropdown");
-  if (mobile) mobile.classList.add("hidden");
-  if (authDrop) authDrop.classList.add("hidden");
-
-  if (!mega) return;
-  if (activeMegaSection === sectionKey && !mega.classList.contains("hidden")) {
-    closeAllNavMenus();
-    return;
+function getNavGroupForPage(pageName) {
+  for (const [grp, pages] of Object.entries(NAV_GROUPS)) {
+    if (pages.includes(pageName)) return grp;
   }
+  return pageName === "videos" ? "videos" : null;
+}
 
-  activeMegaSection = sectionKey;
-  mega.classList.remove("hidden");
-  ["courses", "resources", "community"].forEach((k) => {
-    const panel = document.getElementById(`megaPanel-${k}`);
+function selectNavGroup(groupKey) {
+  closeAllNavMenus();
+  const pages = NAV_GROUPS[groupKey];
+  if (!pages || !pages.length) return;
+  // Always switch to the first tab of the group unless already inside that group
+  const target = pages.includes(currentPage) ? currentPage : pages[0];
+  loadPage(target);
+}
+
+function syncSubNavBar(pageName) {
+  const grp = getNavGroupForPage(pageName);
+  const subBar = document.getElementById("subNavBar");
+
+  // Highlight top-level nav button
+  ["courses", "resources", "videos", "community"].forEach((k) => {
     const btn = document.getElementById(`navBtn-${k}`);
-    if (panel) panel.classList.toggle("hidden", k !== sectionKey);
-    if (btn) btn.classList.toggle("is-active", k === sectionKey);
+    if (btn) btn.classList.toggle("is-active", grp === k);
   });
+
+  if (!subBar) return;
+  if (grp && NAV_GROUPS[grp]) {
+    subBar.classList.remove("hidden");
+    ["courses", "resources", "community"].forEach((k) => {
+      const panel = document.getElementById(`subNav-${k}`);
+      if (panel) panel.classList.toggle("hidden", k !== grp);
+    });
+  } else {
+    subBar.classList.add("hidden");
+    ["courses", "resources", "community"].forEach((k) => {
+      const panel = document.getElementById(`subNav-${k}`);
+      if (panel) panel.classList.add("hidden");
+    });
+  }
 }
 
 function toggleMobileNav() {
   const mobile = document.getElementById("mobileNavDrawer");
-  const mega = document.getElementById("navMegaMenu");
   const authDrop = document.getElementById("navAuthDropdown");
-  if (mega) mega.classList.add("hidden");
   if (authDrop) authDrop.classList.add("hidden");
   if (mobile) mobile.classList.toggle("hidden");
 }
 
 function closeAllNavMenus() {
-  activeMegaSection = null;
-  const mega = document.getElementById("navMegaMenu");
   const mobile = document.getElementById("mobileNavDrawer");
   const authDrop = document.getElementById("navAuthDropdown");
-  if (mega) mega.classList.add("hidden");
   if (mobile) mobile.classList.add("hidden");
   if (authDrop) authDrop.classList.add("hidden");
-  ["courses", "resources", "community"].forEach((k) => {
-    const btn = document.getElementById(`navBtn-${k}`);
-    if (btn) btn.classList.remove("is-active");
-  });
 }
 
 document.addEventListener("click", (e) => {
@@ -291,6 +305,8 @@ async function loadPage(pageName, updateHash = true) {
   if (updateHash && window.location.hash !== `#${pageName}`) {
     history.pushState(null, "", `#${pageName}`);
   }
+
+  syncSubNavBar(pageName);
 
   document.querySelectorAll(".exec-nav-btn").forEach((btn) => {
     const isMatch = btn.dataset.page === pageName;
@@ -1052,13 +1068,51 @@ let videoPlaylistNames = [];
 let activeVideoPlaylist = "";
 let activeVideoIndex = 0;
 
-function extractYouTubeId(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  const m1 = s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
-  if (m1 && m1[1]) return m1[1];
-  if (/^[a-zA-Z0-9_-]{6,20}$/.test(s)) return s;
-  return "";
+function extractYouTubeInfo(rowOrRaw) {
+  let raw = "";
+  if (rowOrRaw && typeof rowOrRaw === "object") {
+    const candidateKeys = [
+      "YouTube_Embed_ID", "Youtube_Embed_ID", "YouTube_Embed_Id",
+      "YouTube_ID", "Youtube_ID", "YouTube_URL", "Youtube_URL",
+      "Video_URL", "Video_Link", "Embed_URL", "Embed_ID", "Link", "URL"
+    ];
+    for (const k of candidateKeys) {
+      if (rowOrRaw[k] && String(rowOrRaw[k]).trim() !== "") {
+        raw = String(rowOrRaw[k]).trim();
+        break;
+      }
+    }
+    if (!raw) {
+      for (const [k, v] of Object.entries(rowOrRaw)) {
+        if (v && /youtube|embed/i.test(k) && String(v).trim() !== "") {
+          raw = String(v).trim();
+          break;
+        }
+      }
+    }
+  } else {
+    raw = String(rowOrRaw || "").trim();
+  }
+
+  if (!raw) return { type: "none", id: "" };
+
+  // Handle pasted <iframe> snippet
+  const iframeSrc = raw.match(/src=["']([^"']+)["']/i);
+  if (iframeSrc && iframeSrc[1]) raw = iframeSrc[1].trim();
+
+  // Handle video URL formats (watch?v=, youtu.be/, embed/, shorts/, live/, v/)
+  const vidMatch = raw.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,20})/);
+  if (vidMatch && vidMatch[1]) return { type: "video", id: vidMatch[1] };
+
+  // Handle playlist URL (list=PL...) without single video ID
+  const listMatch = raw.match(/[?&]list=([a-zA-Z0-9_-]{10,})/);
+  if (listMatch && listMatch[1]) return { type: "playlist", id: listMatch[1] };
+
+  // Raw Video ID (clean alphanumeric + _ -)
+  const cleaned = raw.split(/[?&#\s]/)[0];
+  if (/^[a-zA-Z0-9_-]{6,20}$/.test(cleaned)) return { type: "video", id: cleaned };
+
+  return { type: "none", id: "" };
 }
 
 async function renderVideoHubPage(container) {
@@ -1117,8 +1171,14 @@ function selectVideoEpisode(idx) {
 function paintVideoHub(container) {
   const episodes = videoGroups[activeVideoPlaylist] || [];
   const current = episodes[activeVideoIndex] || episodes[0];
-  const ytId = extractYouTubeId(current?.YouTube_Embed_ID);
+  const ytInfo = extractYouTubeInfo(current);
   const notesUrl = String(current?.Notes_URL || "").trim();
+
+  const embedSrc = ytInfo.type === "video"
+    ? `https://www.youtube.com/embed/${escapeHtml(ytInfo.id)}?rel=0&modestbranding=1`
+    : ytInfo.type === "playlist"
+      ? `https://www.youtube.com/embed/videoseries?list=${escapeHtml(ytInfo.id)}&rel=0`
+      : "";
 
   const playlistPills = videoPlaylistNames.map((pl) => {
     const isSel = pl === activeVideoPlaylist;
@@ -1135,16 +1195,20 @@ function paintVideoHub(container) {
 
   const queueHtml = episodes.map((ep, idx) => {
     const isPlaying = idx === activeVideoIndex;
-    const epYtId = extractYouTubeId(ep.YouTube_Embed_ID);
-    const thumb = ep.Image_Name
-      ? `Media_Files/videos/${escapeHtml(ep.Image_Name)}`
-      : (epYtId ? `https://img.youtube.com/vi/${escapeHtml(epYtId)}/hqdefault.jpg` : `Media_Files/branding/logo1.webp`);
+    const epYt = extractYouTubeInfo(ep);
+    const imgName = String(ep.Image_Name || "").trim();
+    const isPlaceholderImg = !imgName || imgName.toLowerCase() === "progress.webp" || imgName.toLowerCase() === "null";
+    const ytThumb = epYt.type === "video" ? `https://img.youtube.com/vi/${escapeHtml(epYt.id)}/hqdefault.jpg` : "";
+    const thumb = ytThumb || (!isPlaceholderImg ? `Media_Files/videos/${escapeHtml(imgName)}` : `Media_Files/branding/logo1.webp`);
+
     return `
       <button type="button" onclick="selectVideoEpisode(${idx})"
               class="w-full p-2.5 rounded-xl border text-left flex items-center gap-3 transition ${isPlaying ? 'bg-[#2F80ED]/20 border-[#38BDF8] text-white' : 'bg-[#0B1220]/70 border-slate-800/90 text-slate-300 hover:border-slate-600'}">
         <span class="w-5 text-center text-[11px] font-bold shrink-0 ${isPlaying ? 'text-[#38BDF8]' : 'text-slate-500'}">${isPlaying ? '▶' : idx + 1}</span>
-        <div class="w-24 aspect-video rounded-lg overflow-hidden bg-slate-900 border border-slate-800 shrink-0">
-          <img src="${thumb}" alt="${escapeHtml(ep.Title || '')}" onerror="this.src='Media_Files/branding/logo1.webp'" class="w-full h-full object-cover" />
+        <div class="w-24 aspect-video rounded-lg overflow-hidden bg-slate-900 border border-slate-800 shrink-0 relative">
+          <img src="${thumb}" alt="${escapeHtml(ep.Title || '')}"
+               onerror="this.src='Media_Files/branding/logo1.webp'"
+               class="w-full h-full object-cover" />
         </div>
         <div class="min-w-0 flex-1">
           <p class="text-xs font-bold line-clamp-2 ${isPlaying ? 'text-white' : 'text-slate-200'}">${escapeHtml(ep.Title || 'Untitled Video')}</p>
@@ -1173,8 +1237,8 @@ function paintVideoHub(container) {
         <!-- Left: 16:9 Video Player -->
         <div class="lg:col-span-8 rounded-2xl bg-[#131C31] border border-slate-800 overflow-hidden shadow-2xl">
           <div class="aspect-video w-full bg-black">
-            ${ytId
-              ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${escapeHtml(ytId)}?rel=0&modestbranding=1" title="${escapeHtml(current?.Title || 'TIS Video')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+            ${embedSrc
+              ? `<iframe class="w-full h-full" src="${embedSrc}" title="${escapeHtml(current?.Title || 'TIS Video')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
               : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm">⚠️ ဤဗီဒီယိုအတွက် YouTube Video ID မထည့်သွင်းရသေးပါ။</div>`
             }
           </div>

@@ -97,6 +97,31 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .sub-nav-pill {
+      background: rgba(19, 28, 49, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      color: #CBD5E1;
+    }
+    .sub-nav-pill:hover:not(.is-active) {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #FFFFFF;
+    }
+    .sub-nav-pill.is-active {
+      background: linear-gradient(135deg, #2F80ED, #1D4ED8);
+      border-color: #38BDF8;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px rgba(47, 128, 237, 0.25);
+    }
+    body.light-mode .sub-nav-pill {
+      background: #F8FAFC !important;
+      border-color: #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    body.light-mode .sub-nav-pill.is-active {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8) !important;
+      border-color: #1D4ED8 !important;
+      color: #FFFFFF !important;
+    }
     .animate-panel { animation: panelFade 260ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
     /* Light Mode Overrides (Dark Mode remains 100% untouched) */
@@ -199,7 +224,7 @@
       border-color: #CBD5E1 !important;
     }
     body.light-mode #topNavbar,
-    body.light-mode #navMegaMenu,
+    body.light-mode #subNavBar,
     body.light-mode #mobileNavDrawer,
     body.light-mode #navAuthDropdown {
       background-color: rgba(255, 255, 255, 0.96) !important;
@@ -241,24 +266,21 @@
 
         <!-- Center: 4 Main Nav Links (Desktop) -->
         <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1.5">
-          <button type="button" id="navBtn-courses" onclick="toggleNavMegaMenu('courses')"
+          <button type="button" id="navBtn-courses" onclick="selectNavGroup('courses')"
                   class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
             <span>Courses</span>
-            <span class="text-[10px] opacity-70">▾</span>
           </button>
-          <button type="button" id="navBtn-resources" onclick="toggleNavMegaMenu('resources')"
+          <button type="button" id="navBtn-resources" onclick="selectNavGroup('resources')"
                   class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
             <span>Free Resources</span>
-            <span class="text-[10px] opacity-70">▾</span>
           </button>
           <button type="button" id="navBtn-videos" data-page="videos" onclick="closeAllNavMenus(); loadPage('videos')"
                   class="top-nav-item exec-nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
             <span>Video</span>
           </button>
-          <button type="button" id="navBtn-community" onclick="toggleNavMegaMenu('community')"
+          <button type="button" id="navBtn-community" onclick="selectNavGroup('community')"
                   class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
             <span>Community</span>
-            <span class="text-[10px] opacity-70">▾</span>
           </button>
         </nav>
 
@@ -298,130 +320,35 @@
       </div>
     </div>
 
-    <!-- Full-Width Mega-Menu Popup (Desktop) -->
-    <div id="navMegaMenu" class="hidden border-t border-slate-800/90 bg-[#0F172A]/95 backdrop-blur-lg shadow-2xl">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-        <!-- Courses Panel -->
-        <div id="megaPanel-courses" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-[#38BDF8]">Certified Executive Courses</span>
-            <button type="button" onclick="closeAllNavMenus()" class="text-xs text-slate-400 hover:text-white">✕ Close</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <button type="button" data-page="course_excel_basic" onclick="closeAllNavMenus(); loadPage('course_excel_basic')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-[#38BDF8]/50 transition">
-              <span class="text-xl shrink-0">📗</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Excel Basic to Advance</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">10-Day Live • Lookup, Pivot &amp; Executive Dashboard</div>
-              </div>
-            </button>
-            <button type="button" data-page="course_excel_biz" onclick="closeAllNavMenus(); loadPage('course_excel_biz')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-[#38BDF8]/50 transition">
-              <span class="text-xl shrink-0">📊</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Excel for Business Management</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Video Class • Reporting, XLOOKUP &amp; Power Pivot</div>
-              </div>
-            </button>
-            <button type="button" data-page="course_data_analysis" onclick="closeAllNavMenus(); loadPage('course_data_analysis')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-[#38BDF8]/50 transition">
-              <span class="text-xl shrink-0">⚡</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Data Analysis &amp; Automation in Excel</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Live Zoom • Power Query ETL &amp; Dynamic Arrays</div>
-              </div>
-            </button>
-            <button type="button" data-page="course_powerbi" onclick="closeAllNavMenus(); loadPage('course_powerbi')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-[#38BDF8]/50 transition">
-              <span class="text-xl shrink-0">📈</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Power BI Basic to Master</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">22 Modules • Star Schema, DAX &amp; Live Dashboards</div>
-              </div>
-            </button>
-            <button type="button" data-page="course_sql" onclick="closeAllNavMenus(); loadPage('course_sql')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-[#38BDF8]/50 transition">
-              <span class="text-xl shrink-0">🗄️</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">SQL for Data Analytics</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">57 Modules • Joins, CTEs &amp; Data Warehouse</div>
-              </div>
-            </button>
-          </div>
+    <!-- Persistent Sub-Navigator Bar (Stays Visible for Active Group) -->
+    <div id="subNavBar" class="hidden border-t border-slate-800/70 bg-[#0F172A]/85">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+        <!-- Courses Sub-Nav -->
+        <div id="subNav-courses" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" data-page="course_excel_basic" onclick="loadPage('course_excel_basic')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">📗 Excel Basic to Advance</button>
+          <button type="button" data-page="course_excel_biz" onclick="loadPage('course_excel_biz')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">📊 Excel for Business Management</button>
+          <button type="button" data-page="course_data_analysis" onclick="loadPage('course_data_analysis')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">⚡ Data Analysis &amp; Automation</button>
+          <button type="button" data-page="course_powerbi" onclick="loadPage('course_powerbi')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">📈 Power BI Basic to Master</button>
+          <button type="button" data-page="course_sql" onclick="loadPage('course_sql')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🗄️ SQL for Data Analytics</button>
         </div>
 
-        <!-- Free Resources Panel -->
-        <div id="megaPanel-resources" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Free Learning Resources</span>
-            <button type="button" onclick="closeAllNavMenus()" class="text-xs text-slate-400 hover:text-white">✕ Close</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <button type="button" data-page="excel_hacks" onclick="closeAllNavMenus(); loadPage('excel_hacks')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-emerald-400/50 transition">
-              <span class="text-xl shrink-0">💡</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">100+ Excel Hacks</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Free Formulas, Shortcuts &amp; Practice Files</div>
-              </div>
-            </button>
-            <button type="button" data-page="mock_excel" onclick="closeAllNavMenus(); loadPage('mock_excel')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-emerald-400/50 transition">
-              <span class="text-xl shrink-0">🎯</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Excel Self-Paced Quiz</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">100 Questions • Free Digital Certificate</div>
-              </div>
-            </button>
-            <button type="button" data-page="mock_pl300" onclick="closeAllNavMenus(); loadPage('mock_pl300')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-emerald-400/50 transition">
-              <span class="text-xl shrink-0">🏆</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">PL-300 Practice Mock</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">145 Questions • Power BI Certification Prep</div>
-              </div>
-            </button>
-            <button type="button" data-page="projects" onclick="closeAllNavMenus(); loadPage('projects')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-emerald-400/50 transition">
-              <span class="text-xl shrink-0">🚀</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Live Data Projects</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Power BI, SQL &amp; Python Real Case Studies</div>
-              </div>
-            </button>
-            <button type="button" data-page="interview" onclick="closeAllNavMenus(); loadPage('interview')" class="exec-nav-btn kpi-card p-3.5 text-left rounded-xl flex items-start gap-3 hover:border-emerald-400/50 transition">
-              <span class="text-xl shrink-0">💼</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Interview Prep</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Junior to Senior Data &amp; BI Interview Q&amp;A</div>
-              </div>
-            </button>
-          </div>
+        <!-- Free Resources Sub-Nav -->
+        <div id="subNav-resources" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" data-page="excel_hacks" onclick="loadPage('excel_hacks')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">💡 100+ Excel Hacks</button>
+          <button type="button" data-page="mock_excel" onclick="loadPage('mock_excel')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🎯 Excel Self-Paced Quiz</button>
+          <button type="button" data-page="mock_pl300" onclick="loadPage('mock_pl300')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🏆 PL-300 Practice Mock</button>
+          <button type="button" data-page="projects" onclick="loadPage('projects')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🚀 Projects</button>
+          <button type="button" data-page="interview" onclick="loadPage('interview')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">💼 Interview</button>
         </div>
 
-        <!-- Community Panel -->
-        <div id="megaPanel-community" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">TIS Community &amp; Support</span>
-            <button type="button" onclick="closeAllNavMenus()" class="text-xs text-slate-400 hover:text-white">✕ Close</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button type="button" data-page="review" onclick="closeAllNavMenus(); loadPage('review')" class="exec-nav-btn kpi-card p-4 text-left rounded-xl flex items-start gap-3 hover:border-amber-400/50 transition">
-              <span class="text-xl shrink-0">⭐</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Reviews</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">သင်တန်းသား ၁,၅၀၀+ ၏ စစ်မှန်သော သုံးသပ်ချက်များ</div>
-              </div>
-            </button>
-            <button type="button" data-page="qna" onclick="closeAllNavMenus(); loadPage('qna')" class="exec-nav-btn kpi-card p-4 text-left rounded-xl flex items-start gap-3 hover:border-amber-400/50 transition">
-              <span class="text-xl shrink-0">❓</span>
-              <div>
-                <div class="text-sm font-bold text-[#F8FAFC]">Q&amp;A</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Excel, Power BI &amp; SQL အမေးများသော မေးခွန်းများ</div>
-              </div>
-            </button>
-            <a href="https://invite.viber.com/?g2=AQATsHgQf%2FIiQldXuuDNgHL9oDQZ8dHROHNWBRAUqPmbr0YP0yPZr6HRSyg%2FJTAu" target="_blank" rel="noopener"
-               onclick="closeAllNavMenus()"
-               class="kpi-card p-4 text-left rounded-xl flex items-start gap-3 border-purple-500/40 hover:border-purple-400 transition">
-              <span class="text-xl shrink-0">💬</span>
-              <div>
-                <div class="text-sm font-bold text-purple-300">Join Viber Community ↗</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">TIS Learning Community သို့ တိုက်ရိုက်ဝင်ရောက်ရန်</div>
-              </div>
-            </a>
-          </div>
+        <!-- Community Sub-Nav -->
+        <div id="subNav-community" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" data-page="review" onclick="loadPage('review')" class="exec-nav-btn sub-nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">⭐ Reviews</button>
+          <button type="button" data-page="qna" onclick="loadPage('qna')" class="exec-nav-btn sub-nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">❓ Q&amp;A</button>
+          <a href="https://invite.viber.com/?g2=AQATsHgQf%2FIiQldXuuDNgHL9oDQZ8dHROHNWBRAUqPmbr0YP0yPZr6HRSyg%2FJTAu" target="_blank" rel="noopener"
+             class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-600/20 hover:bg-purple-600 border border-purple-400/40 text-purple-300 hover:text-white transition">
+            💬 Join Viber Community ↗
+          </a>
         </div>
       </div>
     </div>
