@@ -216,7 +216,9 @@ function syncSubNavBar(pageName) {
   // Highlight top-level nav button
   ["courses", "resources", "videos", "community"].forEach((k) => {
     const btn = document.getElementById(`navBtn-${k}`);
+    const mobBtn = document.getElementById(`mobNavBtn-${k}`);
     if (btn) btn.classList.toggle("is-active", grp === k);
+    if (mobBtn) mobBtn.classList.toggle("is-active", grp === k);
   });
 
   if (!subBar) return;
@@ -297,6 +299,15 @@ function syncAuthNavbar() {
   }
 }
 
+function trackTisEvent(eventName, params = {}) {
+  try {
+    if (typeof window.gtag === "function") {
+      const deviceType = window.innerWidth < 768 ? "mobile" : (window.innerWidth < 1024 ? "tablet" : "desktop");
+      window.gtag("event", eventName, { device_type: deviceType, ...params });
+    }
+  } catch (_) {}
+}
+
 async function loadPage(pageName, updateHash = true) {
   if (!VALID_PAGES.includes(pageName)) pageName = "about";
   currentPage = pageName;
@@ -307,6 +318,7 @@ async function loadPage(pageName, updateHash = true) {
   }
 
   syncSubNavBar(pageName);
+  trackTisEvent("tis_page_view", { page_name: pageName, page_group: getNavGroupForPage(pageName) || "home" });
 
   document.querySelectorAll(".exec-nav-btn").forEach((btn) => {
     const isMatch = btn.dataset.page === pageName;
@@ -481,6 +493,24 @@ function renderAboutOverview(container) {
               <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-300">Career Prep</span>
               <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Interview Q&A</h5>
               <p class="text-xs text-[#94A3B8] mt-1">Junior, Mid & Senior အင်တာဗျူး မေးခွန်းများ</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('videos')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center text-lg shrink-0">🎬</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-300">YouTube Playlists</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">TIS Video Library</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Power BI &amp; Excel Playlist သင်ခန်းစာ ဗီဒီယိုများ</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadPage('projects')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-lg shrink-0">🚀</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">Portfolio &amp; Demos</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Featured Live Projects</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">Power BI, SQL &amp; Python လက်တွေ့ Project များ</p>
             </div>
           </button>
         </div>
@@ -1074,7 +1104,7 @@ function extractYouTubeInfo(rowOrRaw) {
     const candidateKeys = [
       "YouTube_Embed_ID", "Youtube_Embed_ID", "YouTube_Embed_Id",
       "YouTube_ID", "Youtube_ID", "YouTube_URL", "Youtube_URL",
-      "Video_URL", "Video_Link", "Embed_URL", "Embed_ID", "Link", "URL"
+      "Video_URL", "Video_Link", "Embed_URL", "Embed_ID", "Link", "URL", "Notes_URL"
     ];
     for (const k of candidateKeys) {
       if (rowOrRaw[k] && String(rowOrRaw[k]).trim() !== "") {
@@ -1164,6 +1194,8 @@ function selectVideoEpisode(idx) {
   const list = videoGroups[activeVideoPlaylist] || [];
   if (idx < 0 || idx >= list.length) return;
   activeVideoIndex = idx;
+  const ep = list[idx];
+  if (ep) trackTisEvent("tis_video_play", { playlist: activeVideoPlaylist, video_title: ep.Title || ep.Video_ID || "" });
   const view = document.getElementById("app-view");
   if (view) paintVideoHub(view);
 }
@@ -1249,7 +1281,7 @@ function paintVideoHub(container) {
                 <span class="text-slate-400">Episode ${activeVideoIndex + 1} of ${episodes.length}</span>
                 ${current?.Duration ? `<span class="text-slate-400">• ⏱️ ${escapeHtml(current.Duration)}</span>` : ""}
               </div>
-              ${notesUrl && notesUrl.startsWith("http") ? `
+              ${notesUrl && notesUrl.startsWith("http") && !/youtu\.?be/i.test(notesUrl) ? `
                 <a href="${escapeHtml(notesUrl)}" target="_blank" rel="noopener"
                    class="px-3.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-400/40 text-emerald-300 hover:text-white text-xs font-bold transition">
                   📄 Lecture Notes / Files ↗
