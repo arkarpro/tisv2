@@ -8,6 +8,7 @@
     "Image_Name": "progress.webp",
     "Notes_URL": "https://example.com/notes1",
     "Order": 1,
-    "Is_Active": true
+    "Is_Active": true,
+    "Playlist": "Power BI"
   }
 ]

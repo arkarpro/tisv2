@@ -13,6 +13,7 @@ const VALID_PAGES = [
   "mock_excel",
   "mock_pl300",
   "projects",
+  "videos",
   "articles",
   "review",
   "qna",
@@ -78,6 +79,11 @@ const PAGE_META = {
     heading: "Featured Live Data Projects",
     subtitle: "TIS သင်တန်းများတွင် သင်ကြားရင်း လက်တွေ့တည်ဆောက် အသုံးပြုထားသော Power BI Live Dashboards, SQL Data Warehouse, Python EDA နှင့် Streamlit Web App Project များကို ကိုယ်တိုင် နှိပ်ကြည့်စမ်းသပ် လေ့လာနိုင်ပါသည်။"
   },
+  videos: {
+    tag: "Video Library • YouTube Playlists",
+    heading: "TIS Video Tutorials & Playlists",
+    subtitle: "Playlist အလိုက် စုစည်းထားသော Excel, Power BI နှင့် SQL သင်ခန်းစာ ဗီဒီယိုများကို Website ထဲတွင် တိုက်ရိုက် အစဉ်လိုက် ကြည့်ရှုလေ့လာနိုင်ပါသည်။"
+  },
   articles: {
     tag: "Knowledge Hub",
     heading: "Data Analytics & Automation Articles",
@@ -108,6 +114,12 @@ const TAB_MAP = {
   course_sql: { tab: "C_SQL", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   excel_hacks: { tab: "F_Hacks", folder: "hacks", action: "File ဒေါင်းလုဒ်ရယူရန်" },
   projects: { tab: "Projects", folder: "projects", action: "Live Demo ကြည့်မည်" },
+  videos: { tab: "F_Videos", folder: "videos", action: "Watch Video" },
+  videos: {
+    tag: "Video Library • YouTube Playlists",
+    heading: "TIS Video Tutorials & Playlists",
+    subtitle: "Playlist အလိုက် စုစည်းထားသော Excel, Power BI နှင့် SQL သင်ခန်းစာ ဗီဒီယိုများကို Website ထဲတွင် တိုက်ရိုက် အစဉ်လိုက် ကြည့်ရှုလေ့လာနိုင်ပါသည်။"
+  },
   articles: { tab: "F_Article", folder: "articles", action: "ဆောင်းပါး ဖတ်မည်" },
   review: { tab: "Reviews", folder: "reviews", action: "Viber ဖြင့် မေးမြန်းရန်" },
   qna: { tab: "Q&A", folder: "qna", action: "Viber ဖြင့် မေးမြန်းရန်" }
@@ -175,20 +187,97 @@ function applyTheme(mode) {
   if (textEl) textEl.textContent = isLight ? "Dark" : "Light";
 }
 
+let activeMegaSection = null;
+
+function toggleNavMegaMenu(sectionKey) {
+  const mega = document.getElementById("navMegaMenu");
+  const mobile = document.getElementById("mobileNavDrawer");
+  const authDrop = document.getElementById("navAuthDropdown");
+  if (mobile) mobile.classList.add("hidden");
+  if (authDrop) authDrop.classList.add("hidden");
+
+  if (!mega) return;
+  if (activeMegaSection === sectionKey && !mega.classList.contains("hidden")) {
+    closeAllNavMenus();
+    return;
+  }
+
+  activeMegaSection = sectionKey;
+  mega.classList.remove("hidden");
+  ["courses", "resources", "community"].forEach((k) => {
+    const panel = document.getElementById(`megaPanel-${k}`);
+    const btn = document.getElementById(`navBtn-${k}`);
+    if (panel) panel.classList.toggle("hidden", k !== sectionKey);
+    if (btn) btn.classList.toggle("is-active", k === sectionKey);
+  });
+}
+
+function toggleMobileNav() {
+  const mobile = document.getElementById("mobileNavDrawer");
+  const mega = document.getElementById("navMegaMenu");
+  const authDrop = document.getElementById("navAuthDropdown");
+  if (mega) mega.classList.add("hidden");
+  if (authDrop) authDrop.classList.add("hidden");
+  if (mobile) mobile.classList.toggle("hidden");
+}
+
+function closeAllNavMenus() {
+  activeMegaSection = null;
+  const mega = document.getElementById("navMegaMenu");
+  const mobile = document.getElementById("mobileNavDrawer");
+  const authDrop = document.getElementById("navAuthDropdown");
+  if (mega) mega.classList.add("hidden");
+  if (mobile) mobile.classList.add("hidden");
+  if (authDrop) authDrop.classList.add("hidden");
+  ["courses", "resources", "community"].forEach((k) => {
+    const btn = document.getElementById(`navBtn-${k}`);
+    if (btn) btn.classList.remove("is-active");
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const nav = document.getElementById("topNavbar");
+  if (nav && !nav.contains(e.target)) {
+    closeAllNavMenus();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeAllNavMenus();
+});
+
+function confirmLogout() {
+  closeAllNavMenus();
+  if (typeof logoutUser === "function") logoutUser();
+}
+
 function syncAuthNavbar() {
   const authBtn = document.getElementById("navAuthBtn");
   const authLabel = document.getElementById("navAuthLabel");
+  const authCaret = document.getElementById("navAuthCaret");
+  const authDropdown = document.getElementById("navAuthDropdown");
+  const authDropdownName = document.getElementById("navAuthDropdownName");
   if (!authBtn || !authLabel) return;
 
   if (typeof checkLoginStatus === "function" && checkLoginStatus()) {
     const name = localStorage.getItem("tis_user_name") || "Student";
-    authLabel.textContent = `${name} (Logout)`;
-    authBtn.onclick = () => {
-      if (confirm("Logout ထွက်လိုပါသလား?")) logoutUser();
+    authLabel.textContent = name;
+    if (authCaret) authCaret.classList.remove("hidden");
+    if (authDropdownName) authDropdownName.textContent = name;
+    authBtn.onclick = (e) => {
+      e.stopPropagation();
+      const mega = document.getElementById("navMegaMenu");
+      const mobile = document.getElementById("mobileNavDrawer");
+      if (mega) mega.classList.add("hidden");
+      if (mobile) mobile.classList.add("hidden");
+      if (authDropdown) authDropdown.classList.toggle("hidden");
     };
   } else {
-    authLabel.textContent = "Login / Sign In";
+    authLabel.textContent = "Login";
+    if (authCaret) authCaret.classList.add("hidden");
+    if (authDropdown) authDropdown.classList.add("hidden");
     authBtn.onclick = () => {
+      closeAllNavMenus();
       if (typeof openLoginModal === "function") openLoginModal();
     };
   }
@@ -230,6 +319,8 @@ async function loadPage(pageName, updateHash = true) {
     renderMockExcel(view);
   } else if (pageName === "mock_pl300") {
     renderMockPL300(view);
+  } else if (pageName === "videos") {
+    await renderVideoHubPage(view);
   } else if (pageName === "interview") {
     await renderInterviewPage(view);
   } else if (TAB_MAP[pageName]) {
@@ -237,8 +328,7 @@ async function loadPage(pageName, updateHash = true) {
   }
 
   if (updateHash) {
-    const navEl = document.getElementById("pageNavigator");
-    if (navEl) navEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
 
@@ -951,4 +1041,180 @@ function closeHotAdsModal() {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
   document.body.style.overflow = "";
+}
+
+
+// =========================================================================
+// 🎬 YouTube-Style Video Hub (F_Videos + Playlist Column)
+// =========================================================================
+let videoGroups = {};
+let videoPlaylistNames = [];
+let activeVideoPlaylist = "";
+let activeVideoIndex = 0;
+
+function extractYouTubeId(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const m1 = s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+  if (m1 && m1[1]) return m1[1];
+  if (/^[a-zA-Z0-9_-]{6,20}$/.test(s)) return s;
+  return "";
+}
+
+async function renderVideoHubPage(container) {
+  container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">⏳ Video Library ကို Load လုပ်နေပါသည်...</div>`;
+  try {
+    const rawRows = await fetchTabData("F_Videos", false, () => {});
+    const activeRows = (Array.isArray(rawRows) ? rawRows : []).filter((r) => {
+      const flag = r.Is_Active;
+      return flag === true || String(flag).toUpperCase() === "TRUE" || flag === "" || flag === undefined;
+    });
+
+    if (!activeRows.length) {
+      container.innerHTML = `<div class="rounded-2xl bg-[#131C31] border border-slate-800 p-8 text-center text-sm text-slate-400">🎬 Video Library ထဲတွင် ဗီဒီယိုများ မရှိသေးပါ။</div>`;
+      return;
+    }
+
+    videoGroups = {};
+    activeRows.forEach((r) => {
+      const pl = String(r.Playlist || r.Topic || "General Tutorials").trim() || "General Tutorials";
+      if (!videoGroups[pl]) videoGroups[pl] = [];
+      videoGroups[pl].push(r);
+    });
+
+    videoPlaylistNames = Object.keys(videoGroups);
+    videoPlaylistNames.forEach((pl) => {
+      videoGroups[pl].sort((a, b) => Number(a.Order || 999) - Number(b.Order || 999));
+    });
+
+    if (!activeVideoPlaylist || !videoGroups[activeVideoPlaylist]) {
+      activeVideoPlaylist = videoPlaylistNames[0];
+      activeVideoIndex = 0;
+    }
+
+    paintVideoHub(container);
+  } catch (err) {
+    container.innerHTML = `<div class="rounded-2xl bg-[#131C31] border border-red-500/40 p-6 text-center text-sm text-red-300">⚠️ Video Library ကို Load လုပ်၍မရပါ။</div>`;
+  }
+}
+
+function selectVideoPlaylist(plName) {
+  if (!videoGroups[plName]) return;
+  activeVideoPlaylist = plName;
+  activeVideoIndex = 0;
+  const view = document.getElementById("app-view");
+  if (view) paintVideoHub(view);
+}
+
+function selectVideoEpisode(idx) {
+  const list = videoGroups[activeVideoPlaylist] || [];
+  if (idx < 0 || idx >= list.length) return;
+  activeVideoIndex = idx;
+  const view = document.getElementById("app-view");
+  if (view) paintVideoHub(view);
+}
+
+function paintVideoHub(container) {
+  const episodes = videoGroups[activeVideoPlaylist] || [];
+  const current = episodes[activeVideoIndex] || episodes[0];
+  const ytId = extractYouTubeId(current?.YouTube_Embed_ID);
+  const notesUrl = String(current?.Notes_URL || "").trim();
+
+  const playlistPills = videoPlaylistNames.map((pl) => {
+    const isSel = pl === activeVideoPlaylist;
+    const count = videoGroups[pl].length;
+    return `
+      <button type="button" onclick="selectVideoPlaylist('${escapeHtml(pl)}')"
+              class="px-4 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-2 ${isSel ? 'bg-[#2F80ED] border-[#38BDF8] text-white shadow-lg shadow-[#2F80ED]/20' : 'bg-[#131C31] border-slate-800 text-slate-300 hover:border-[#38BDF8]/50 hover:text-white'}">
+        <span>🎬</span>
+        <span>${escapeHtml(pl)}</span>
+        <span class="px-1.5 py-0.5 rounded-md text-[10px] ${isSel ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'}">${count}</span>
+      </button>
+    `;
+  }).join("");
+
+  const queueHtml = episodes.map((ep, idx) => {
+    const isPlaying = idx === activeVideoIndex;
+    const epYtId = extractYouTubeId(ep.YouTube_Embed_ID);
+    const thumb = ep.Image_Name
+      ? `Media_Files/videos/${escapeHtml(ep.Image_Name)}`
+      : (epYtId ? `https://img.youtube.com/vi/${escapeHtml(epYtId)}/hqdefault.jpg` : `Media_Files/branding/logo1.webp`);
+    return `
+      <button type="button" onclick="selectVideoEpisode(${idx})"
+              class="w-full p-2.5 rounded-xl border text-left flex items-center gap-3 transition ${isPlaying ? 'bg-[#2F80ED]/20 border-[#38BDF8] text-white' : 'bg-[#0B1220]/70 border-slate-800/90 text-slate-300 hover:border-slate-600'}">
+        <span class="w-5 text-center text-[11px] font-bold shrink-0 ${isPlaying ? 'text-[#38BDF8]' : 'text-slate-500'}">${isPlaying ? '▶' : idx + 1}</span>
+        <div class="w-24 aspect-video rounded-lg overflow-hidden bg-slate-900 border border-slate-800 shrink-0">
+          <img src="${thumb}" alt="${escapeHtml(ep.Title || '')}" onerror="this.src='Media_Files/branding/logo1.webp'" class="w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-bold line-clamp-2 ${isPlaying ? 'text-white' : 'text-slate-200'}">${escapeHtml(ep.Title || 'Untitled Video')}</p>
+          <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-400">
+            ${ep.Duration ? `<span>⏱️ ${escapeHtml(ep.Duration)}</span>` : ""}
+            ${ep.Topic ? `<span>• ${escapeHtml(ep.Topic)}</span>` : ""}
+          </div>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="space-y-5">
+      <!-- Playlist Selector -->
+      <div class="rounded-2xl bg-[#131C31]/80 border border-slate-800/90 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#38BDF8]">Select Playlist</span>
+          <span class="text-xs text-slate-400">${videoPlaylistNames.length} Playlists Available</span>
+        </div>
+        <div class="flex flex-wrap gap-2">${playlistPills}</div>
+      </div>
+
+      <!-- YouTube-Style 2-Column Player + Queue -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: 16:9 Video Player -->
+        <div class="lg:col-span-8 rounded-2xl bg-[#131C31] border border-slate-800 overflow-hidden shadow-2xl">
+          <div class="aspect-video w-full bg-black">
+            ${ytId
+              ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${escapeHtml(ytId)}?rel=0&modestbranding=1" title="${escapeHtml(current?.Title || 'TIS Video')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm">⚠️ ဤဗီဒီယိုအတွက် YouTube Video ID မထည့်သွင်းရသေးပါ။</div>`
+            }
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] font-bold">${escapeHtml(activeVideoPlaylist)}</span>
+                <span class="text-slate-400">Episode ${activeVideoIndex + 1} of ${episodes.length}</span>
+                ${current?.Duration ? `<span class="text-slate-400">• ⏱️ ${escapeHtml(current.Duration)}</span>` : ""}
+              </div>
+              ${notesUrl && notesUrl.startsWith("http") ? `
+                <a href="${escapeHtml(notesUrl)}" target="_blank" rel="noopener"
+                   class="px-3.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-400/40 text-emerald-300 hover:text-white text-xs font-bold transition">
+                  📄 Lecture Notes / Files ↗
+                </a>
+              ` : ""}
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white">${escapeHtml(current?.Title || "")}</h3>
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+              <button type="button" onclick="selectVideoEpisode(${activeVideoIndex - 1})" ${activeVideoIndex === 0 ? "disabled" : ""}
+                      class="px-4 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs font-semibold text-slate-300 disabled:opacity-40 hover:border-[#38BDF8] transition">
+                ← Previous Video
+              </button>
+              <button type="button" onclick="selectVideoEpisode(${activeVideoIndex + 1})" ${activeVideoIndex >= episodes.length - 1 ? "disabled" : ""}
+                      class="px-4 py-2 rounded-xl bg-[#2F80ED] hover:bg-[#3B82F6] text-white text-xs font-bold disabled:opacity-40 transition">
+                Next Video →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Ordered Playlist Queue -->
+        <aside class="lg:col-span-4 rounded-2xl bg-[#131C31] border border-slate-800 p-4 space-y-3 shadow-xl">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200">Playlist Queue</h4>
+            <span class="text-[11px] font-bold text-[#38BDF8] tabular-nums">${activeVideoIndex + 1} / ${episodes.length}</span>
+          </div>
+          <div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">${queueHtml}</div>
+        </aside>
+      </div>
+    </div>
+  `;
 }
