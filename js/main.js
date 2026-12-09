@@ -4,6 +4,7 @@
 
 const VALID_PAGES = [
   "about",
+  "course_excel_basic",
   "course_excel_biz",
   "course_data_analysis",
   "course_powerbi",
@@ -19,6 +20,7 @@ const VALID_PAGES = [
 ];
 
 const COURSE_PAGES = new Set([
+  "course_excel_basic",
   "course_excel_biz",
   "course_data_analysis",
   "course_powerbi",
@@ -30,6 +32,11 @@ const PAGE_META = {
     tag: "Executive Overview",
     heading: "Welcome to The Insights Solution",
     subtitle: "Master Power BI, Excel Automation, SQL & Data Strategy with 16+ years of real-world financial & enterprise experience."
+  },
+  course_excel_basic: {
+    tag: "Google Meet Live • 10 Days",
+    heading: "Excel Basic to Advance",
+    subtitle: "၁၀ ရက် (နာရီ ၂၀) အတွင်း Excel အခြေခံမှစ၍ လုပ်ငန်းခွင်သုံး Advance Level (Lookup, Tables, PivotTable, Dynamic Arrays & Executive Dashboard) အထိ ယုံကြည်မှုအပြည့်ဖြင့် အသုံးချနိုင်ရန် Google Meet Live Class ဖြင့် လက်တွေ့သင်ကြားပေးပါသည်။"
   },
   course_excel_biz: {
     tag: "Video Class",
@@ -94,6 +101,7 @@ const PAGE_META = {
 };
 
 const TAB_MAP = {
+  course_excel_basic: { tab: "C_EXB", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   course_excel_biz: { tab: "C_EFBM", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   course_data_analysis: { tab: "C_DAE", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   course_powerbi: { tab: "C_PBI", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
@@ -283,6 +291,15 @@ function renderAboutOverview(container) {
           <span class="text-xs text-slate-500">Click to launch</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button type="button" onclick="loadPage('course_excel_basic')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center text-lg shrink-0">📗</div>
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Google Meet Live • 10 Days</span>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Excel Basic to Advance</h5>
+              <p class="text-xs text-[#94A3B8] mt-1">၁၀ ရက် (နာရီ ၂၀) အတွင်း Basic မှ Advance Dashboard အထိ</p>
+            </div>
+          </button>
+
           <button type="button" onclick="loadPage('course_excel_biz')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
             <div class="w-10 h-10 rounded-xl bg-[#0D9488]/20 border border-[#0D9488]/40 text-[#0D9488] flex items-center justify-center text-lg shrink-0">📊</div>
             <div>
@@ -561,8 +578,17 @@ async function refreshInterviewFromSheet() {
 // =========================================================================
 // 📚 COURSE & DYNAMIC TAB RENDERERS
 // =========================================================================
+const COURSE_EXAM_MAP = {
+  course_excel_basic: "slides/exam_excel_basic.html",
+  course_excel_biz: "slides/exam_excel_biz.html",
+  course_data_analysis: "slides/exam_excel_auto.html",
+  course_powerbi: "slides/exam_powerbi.html",
+  course_sql: "slides/exam_sql.html"
+};
+
 function buildCourseBannerHtml(firstItem, pageName = "") {
   if (!firstItem) return "";
+  const examUrl = COURSE_EXAM_MAP[pageName] || "";
   const promoFee = formatMMK(firstItem.Promo_Fee_MMK);
   const regFee = formatMMK(firstItem.Regular_Fee_MMK);
   const duration = firstItem.Duration || "";
@@ -597,6 +623,13 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        ${examUrl ? `
+          <a href="${escapeHtml(examUrl)}" target="_blank" rel="noopener"
+             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs sm:text-sm font-bold border border-amber-400/45 hover:border-amber-300 transition shrink-0">
+            <span>🎓 Take Certification Exam</span>
+            <span>↗</span>
+          </a>
+        ` : ""}
         ${pageName === "course_data_analysis" ? `
           <a href="slides/dae_slide.html" target="_blank" rel="noopener"
              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] text-[#38BDF8] text-xs sm:text-sm font-bold border border-[#38BDF8]/40 hover:border-[#38BDF8] transition shrink-0">
