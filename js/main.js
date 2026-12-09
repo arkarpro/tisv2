@@ -101,7 +101,7 @@ const PAGE_META = {
 };
 
 const TAB_MAP = {
-  course_excel_basic: { tab: "C_EXB", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
+  course_excel_basic: { tab: "C_EBA", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   course_excel_biz: { tab: "C_EFBM", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   course_data_analysis: { tab: "C_DAE", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },
   course_powerbi: { tab: "C_PBI", folder: "courses", action: "သင်တန်း အပ်နှံရန်" },

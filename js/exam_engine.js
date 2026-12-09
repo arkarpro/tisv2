@@ -13,8 +13,8 @@ const COURSE_EXAM_CONFIGS = {
     subtitle: "10-Day Workplace Program • Certification Exam",
     sheetTab: "Exam_Q_ExcelBasic",
     totalQuestions: 40,
-    mcqQuota: 34,
-    labQuota: 6,
+    mcqQuota: 40,
+    labQuota: 0,
     durationMins: 45,
     passPercent: 70,
     accent: "#10B981",
@@ -27,8 +27,8 @@ const COURSE_EXAM_CONFIGS = {
     subtitle: "Business Reporting, XLOOKUP & Power Pivot • Certification Exam",
     sheetTab: "Exam_Q_ExcelBiz",
     totalQuestions: 40,
-    mcqQuota: 32,
-    labQuota: 8,
+    mcqQuota: 40,
+    labQuota: 0,
     durationMins: 50,
     passPercent: 70,
     accent: "#0D9488",
@@ -41,8 +41,8 @@ const COURSE_EXAM_CONFIGS = {
     subtitle: "Power Query ETL, Dynamic Arrays & Automation • Certification Exam",
     sheetTab: "Exam_Q_ExcelAuto",
     totalQuestions: 45,
-    mcqQuota: 35,
-    labQuota: 10,
+    mcqQuota: 45,
+    labQuota: 0,
     durationMins: 60,
     passPercent: 75,
     accent: "#38BDF8",
@@ -55,8 +55,8 @@ const COURSE_EXAM_CONFIGS = {
     subtitle: "Star Schema, DAX & Enterprise Dashboards • Certification Exam",
     sheetTab: "Exam_Q_PBI",
     totalQuestions: 50,
-    mcqQuota: 40,
-    labQuota: 10,
+    mcqQuota: 50,
+    labQuota: 0,
     durationMins: 60,
     passPercent: 75,
     accent: "#F59E0B",
@@ -69,8 +69,8 @@ const COURSE_EXAM_CONFIGS = {
     subtitle: "Joins, CTEs, Window Functions & Medallion Architecture • Certification Exam",
     sheetTab: "Exam_Q_SQL",
     totalQuestions: 45,
-    mcqQuota: 33,
-    labQuota: 12,
+    mcqQuota: 45,
+    labQuota: 0,
     durationMins: 60,
     passPercent: 75,
     accent: "#818CF8",
@@ -167,7 +167,7 @@ function renderLoginGate() {
           <div class="p-3.5 rounded-xl bg-[#0B1220] border border-slate-800">
             <span class="text-[11px] text-slate-400 block">Questions</span>
             <strong class="text-lg font-bold text-[#F8FAFC]">${cfg.totalQuestions} Items</strong>
-            <span class="text-[10px] text-slate-400 block">${cfg.mcqQuota} MCQ + ${cfg.labQuota} Lab</span>
+            <span class="text-[10px] text-slate-400 block">${cfg.totalQuestions} MCQs</span>
           </div>
           <div class="p-3.5 rounded-xl bg-[#0B1220] border border-slate-800">
             <span class="text-[11px] text-slate-400 block">Time Limit</span>
