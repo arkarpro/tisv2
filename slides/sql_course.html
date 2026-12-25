@@ -271,6 +271,29 @@
         <div id="monthHeatmapGrid" class="grid grid-cols-7 gap-1.5 max-w-xl"></div>
       </div>
 
+      <!-- Detailed Learning & Solved History Card -->
+      <div class="surface-card rounded-2xl p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">📋 Learning &amp; Solved History (အသေးစိတ် မှတ်တမ်း)</h2>
+          <span id="historyCountBadge" class="text-[11px] text-muted font-medium">0 records</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-[11px] text-muted uppercase">
+                <th class="py-2.5 px-3 font-semibold">Lesson / Question</th>
+                <th class="py-2.5 px-3 font-semibold">Type</th>
+                <th class="py-2.5 px-3 font-semibold">Progress</th>
+                <th class="py-2.5 px-3 font-semibold">XP</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+                <th class="py-2.5 px-3 font-semibold hidden sm:table-cell">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="profileHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Share & Refer Friends to Unlock Business Questions Card -->
       <div class="surface-card rounded-2xl p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -601,7 +624,10 @@
         try { localStorage.setItem("tis_sql_theme", isDark ? "dark" : "light"); } catch (_) {}
         const frame = document.getElementById("slideFrame");
         if (frame && frame.contentWindow) {
-          try { frame.contentWindow.postMessage({ type: "tis_set_theme", theme: isDark ? "dark" : "light" }, "*"); } catch (_) {}
+          try {
+          frame.contentWindow.postMessage({ type: "tis_set_theme", theme: isDark ? "dark" : "light" }, "*");
+          frame.contentWindow.postMessage({ type: "TIS_THEME_SYNC", theme: isDark ? "dark" : "light" }, "*");
+        } catch (_) {}
         }
       }
 
@@ -813,6 +839,39 @@
         const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(dashboard.referral_code || "TIS")}`;
         document.getElementById("referralLinkInput").value = refUrl;
         document.getElementById("shareUnlockCounter").textContent = `Bonus Unlocks: ${dashboard.share_unlock_count || 0} / ${dashboard.max_share_unlocks || 5}`;
+
+        // Detailed Learning & Solved History
+        const hist = (dashboard && dashboard.history) || [];
+        document.getElementById("historyCountBadge").textContent = `${hist.length} record${hist.length === 1 ? "" : "s"}`;
+        const hBody = document.getElementById("profileHistoryBody");
+        if (hBody) {
+          if (hist.length === 0) {
+            hBody.innerHTML = `<tr><td colspan="6" class="py-6 px-3 text-center text-xs text-muted">သင်ခန်းစာ (သို့) Business Question တစ်ခုခု စတင်လေ့လာပြီးသည်နှင့် အသေးစိတ်မှတ်တမ်း ဤနေရာတွင် ပေါ်လာပါမည်။</td></tr>`;
+          } else {
+            hBody.innerHTML = hist.map((h) => {
+              const matched = catalog.find((c) => c.lesson_id === h.lesson_id);
+              const title = (matched && matched.title_en) || h.lesson_id;
+              const typeBadge = h.kind === "practice"
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Practice</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">Learn SQL</span>`;
+              const statusHtml = h.completed
+                ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Completed</span>`
+                : `<span class="text-amber-600 dark:text-amber-400 font-medium">In Progress</span>`;
+              return `
+                <tr data-hist-lid="${escHtml(h.lesson_id)}" data-hist-kind="${escHtml(h.kind)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
+                  <td class="py-2.5 px-3 font-medium">${escHtml(title)}</td>
+                  <td class="py-2.5 px-3">${typeBadge}</td>
+                  <td class="py-2.5 px-3 font-semibold">${h.pct}% <span class="text-muted font-normal">(${h.steps_completed}/${h.total_steps})</span></td>
+                  <td class="py-2.5 px-3 font-semibold">${h.xp}</td>
+                  <td class="py-2.5 px-3">${statusHtml}</td>
+                  <td class="py-2.5 px-3 text-muted hidden sm:table-cell">${escHtml(h.updated_at || "")}</td>
+                </tr>`;
+            }).join("");
+            hBody.querySelectorAll("[data-hist-lid]").forEach((tr) => {
+              tr.addEventListener("click", () => openItemInReader(tr.getAttribute("data-hist-lid"), tr.getAttribute("data-hist-kind")));
+            });
+          }
+        }
       }
 
       // Profile Edit Handlers
@@ -1314,7 +1373,7 @@
             total_steps: (lastCompletedPayload && lastCompletedPayload.total_steps) || 12,
             xp: (lastCompletedPayload && lastCompletedPayload.xp) || 100,
             pct: 100,
-            feedback_tag: selectedFbTag,
+            feedback_choice: selectedFbTag,
             feedback_note: note
           }).catch(() => {});
         }
@@ -1324,23 +1383,39 @@
 
       window.addEventListener("message", (ev) => {
         const d = ev.data || {};
-        if (d.type === "tis_theme_change" && d.theme) {
+        if ((d.type === "tis_theme_change" || d.type === "TIS_THEME_SYNC") && d.theme) {
           applyPortalTheme(d.theme);
-        } else if (d.type === "tis_sql_progress" && activeLessonId) {
+        } else if ((d.type === "tis_sql_progress" || d.type === "TIS_SQL_PROGRESS") && activeLessonId) {
           const item = catalog.find((x) => x.lesson_id === activeLessonId);
           const token = localStorage.getItem("tis_google_token") || "";
           if (!item || !token) return;
+          const stepsDone = parseInt(d.steps_completed, 10) || 1;
+          const totalSteps = parseInt(d.total_steps, 10) || (item.kind === "practice" ? 1 : 12);
+          const pct = parseInt(d.pct, 10) || Math.round((stepsDone / totalSteps) * 100);
+          const isCompleted = Boolean(d.completed) || pct >= 90 || stepsDone >= totalSteps;
+
           apiPost({
             action: "log_sql_progress",
             token,
             lesson_id: item.lesson_id,
             level: item.class_code,
-            steps_completed: d.steps_completed || 1,
-            total_steps: d.total_steps || 12,
-            xp: d.xp || 10,
-            pct: d.pct || 0
+            steps_completed: stepsDone,
+            total_steps: totalSteps,
+            xp: parseInt(d.xp, 10) || 10,
+            pct: isCompleted ? 100 : pct,
+            feedback_choice: d.feedback_choice || "",
+            feedback_note: d.feedback_note || ""
+          }).then(() => {
+            // Silently refresh dashboard history & heatmap in background
+            apiPost({ action: "getSqlUserDashboard", token }).then((fresh) => {
+              if (fresh && fresh.status === "success") {
+                dashboard = fresh;
+                renderReaderSidebar();
+              }
+            }).catch(() => {});
           }).catch(() => {});
-          if (d.completed) {
+
+          if (isCompleted) {
             lastCompletedPayload = d;
             if (item.kind === "practice") {
               if (!dashboard.solved_practice_ids.includes(item.lesson_id)) dashboard.solved_practice_ids.push(item.lesson_id);
@@ -1348,9 +1423,12 @@
               if (!dashboard.solved_lesson_ids.includes(item.lesson_id)) dashboard.solved_lesson_ids.push(item.lesson_id);
             }
             renderReaderSidebar();
-            document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
-            document.getElementById("fbNoteInput").value = "";
-            document.getElementById("feedbackModal").classList.remove("hidden");
+            // Show portal feedback modal only if slide didn't already submit feedback
+            if (!d.feedback_choice) {
+              document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
+              document.getElementById("fbNoteInput").value = "";
+              document.getElementById("feedbackModal").classList.remove("hidden");
+            }
           }
         }
       });
