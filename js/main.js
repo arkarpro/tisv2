@@ -318,6 +318,7 @@ async function loadPage(pageName, updateHash = true) {
   }
 
   syncSubNavBar(pageName);
+  syncFloatingSqlWebBadge(pageName);
   trackTisEvent("tis_page_view", { page_name: pageName, page_group: getNavGroupForPage(pageName) || "home" });
 
   document.querySelectorAll(".exec-nav-btn").forEach((btn) => {
@@ -811,6 +812,7 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
                class="text-sm font-semibold ${freeRef.color} hover:underline underline-offset-4 mt-0.5 inline-block transition">
               ${escapeHtml(freeRef.label)}
             </a>
+
           </div>
         ` : ""}
         ${schedule ? `
@@ -1354,4 +1356,137 @@ function paintVideoHub(container) {
       </div>
     </div>
   `;
+}
+
+
+// =========================================================================
+// 🫧 GLOBAL FLOATING SQL SOAP BUBBLE (All Pages — Between Profile & Hot FAB)
+// =========================================================================
+function ensureSqlBubbleStyles() {
+  if (document.getElementById("tis-sql-bubble-style")) return;
+  const st = document.createElement("style");
+  st.id = "tis-sql-bubble-style";
+  st.textContent = `
+    @keyframes tisSqlBubbleBob {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-22px); }
+    }
+    @keyframes tisSqlBubbleSheen {
+      0%, 100% {
+        box-shadow:
+          0 8px 22px rgba(56, 189, 248, 0.30),
+          inset 0 2px 6px rgba(255, 255, 255, 0.72),
+          inset 0 -4px 10px rgba(99, 102, 241, 0.35);
+      }
+      50% {
+        box-shadow:
+          0 12px 28px rgba(14, 165, 233, 0.48),
+          inset 0 2px 8px rgba(255, 255, 255, 0.88),
+          inset 0 -4px 12px rgba(236, 72, 153, 0.35);
+      }
+    }
+    #tis-sql-bubble-wrap {
+      position: fixed;
+      right: 18px;
+      top: 42%;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      animation: tisSqlBubbleBob 4.2s ease-in-out infinite;
+      cursor: pointer;
+    }
+    #tis-sql-bubble-wrap:hover {
+      animation-play-state: paused;
+    }
+    #tis-sql-bubble-orb {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.78) 28%, rgba(56, 189, 248, 0.72) 64%, rgba(99, 102, 241, 0.78) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: tisSqlBubbleSheen 2.8s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+    #tis-sql-bubble-orb::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 10px;
+      width: 12px;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+    #tis-sql-bubble-wrap:hover #tis-sql-bubble-orb {
+      transform: scale(1.08);
+    }
+    #tis-sql-bubble-text {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #0F172A;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+      line-height: 1;
+    }
+    #tis-sql-bubble-label {
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+      font-size: 9.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      letter-spacing: 0.01em;
+    }
+    @media (max-width: 640px) {
+      #tis-sql-bubble-wrap {
+        right: 12px;
+        top: 38%;
+      }
+      #tis-sql-bubble-orb {
+        width: 46px;
+        height: 46px;
+      }
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+function syncFloatingSqlWebBadge() {
+  ensureSqlBubbleStyles();
+  if (document.getElementById("tis-sql-bubble-wrap")) return;
+
+  const link = document.createElement("a");
+  link.id = "tis-sql-bubble-wrap";
+  link.href = "slides/sql_course.html";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.setAttribute("aria-label", "Open TIS SQL Web Learning Zone");
+  link.setAttribute("title", "TIS SQL Web Learning Zone (Learn on Web)");
+  link.innerHTML = `
+    <span id="tis-sql-bubble-orb">
+      <span id="tis-sql-bubble-text">SQL</span>
+    </span>
+    <span id="tis-sql-bubble-label">Learn on Web</span>
+  `;
+  document.body.appendChild(link);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => syncFloatingSqlWebBadge());
+} else {
+  syncFloatingSqlWebBadge();
 }
