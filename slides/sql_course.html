@@ -78,69 +78,147 @@
       color: var(--nav-active-text);
       font-weight: 600;
     }
-    .heatmap-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 500;
-      border: 1px solid var(--border-col);
-      transition: transform 0.12s ease;
+    /* Compact GitHub-style Contribution Heatmap */
+    .gh-heatmap-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: max-content;
     }
-    .heatmap-cell:hover { transform: scale(1.06); }
-    .hm-0 { background: var(--bg-subtle); color: var(--text-muted); }
-    .hm-1 { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
-    .hm-2 { background: #86EFAC; border-color: #4ADE80; color: #14532D; }
-    .hm-3 { background: #22C55E; border-color: #16A34A; color: #FFFFFF; }
-    body.dark .hm-1 { background: rgba(34, 197, 94, 0.20); border-color: rgba(74, 222, 128, 0.35); color: #86EFAC; }
-    body.dark .hm-2 { background: rgba(34, 197, 94, 0.45); border-color: rgba(74, 222, 128, 0.6); color: #DCFCE7; }
-    body.dark .hm-3 { background: #16A34A; border-color: #22C55E; color: #FFFFFF; }
+    .gh-months-row {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 11px;
+      gap: 3px;
+      margin-left: 30px;
+      height: 14px;
+      font-size: 10px;
+      line-height: 14px;
+      color: var(--text-muted);
+    }
+    .gh-months-row span {
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .gh-body-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .gh-days-col {
+      display: grid;
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+      width: 24px;
+      font-size: 9px;
+      line-height: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      user-select: none;
+    }
+    .gh-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 11px);
+      grid-auto-columns: 11px;
+      gap: 3px;
+    }
+    .gh-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2.5px;
+      outline: 1px solid rgba(27, 31, 35, 0.06);
+      outline-offset: -1px;
+      transition: transform 0.1s ease, outline-color 0.1s ease;
+    }
+    .gh-cell:hover {
+      transform: scale(1.25);
+      outline: 1px solid rgba(15, 23, 42, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+    .gh-cell.is-future {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .gh-0 { background-color: #EBEDF0; }
+    .gh-1 { background-color: #9BE9A8; }
+    .gh-2 { background-color: #40C463; }
+    .gh-3 { background-color: #30A14E; }
+    .gh-4 { background-color: #216E39; }
+    body.dark .gh-cell { outline-color: rgba(255, 255, 255, 0.05); }
+    body.dark .gh-cell:hover { outline-color: rgba(255, 255, 255, 0.55); }
+    body.dark .gh-0 { background-color: #161B22; }
+    body.dark .gh-1 { background-color: #0E4429; }
+    body.dark .gh-2 { background-color: #006D32; }
+    body.dark .gh-3 { background-color: #26A641; }
+    body.dark .gh-4 { background-color: #39D353; }
+
+    @keyframes sqlBubblePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+    }
+    .sql-bubble-dot {
+      animation: sqlBubblePulse 3.4s ease-in-out infinite;
+    }
+    .sql-float-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-col);
+      color: var(--text-main);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .sql-float-popover {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-col);
+      color: var(--text-main);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION BAR (DataLemur-Inspired Clean Header) -->
+  <!-- TOP NAVIGATION BAR (Clean Responsive Header — Mobile & Desktop) -->
   <header class="sticky top-0 z-40 surface-card border-x-0 border-t-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <!-- Left: Brand + Primary Nav -->
-      <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
+      <!-- Left: Brand + Primary Nav (Always Visible, Zero Scrollbar) -->
+      <div class="flex items-center gap-2 sm:gap-5 min-w-0">
         <a href="../index.html#course_sql" title="Back to TIS Main Site"
-           class="flex items-center gap-2 shrink-0 group">
-          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">TIS</span>
-          <span class="font-bold text-sm sm:text-base tracking-tight hidden sm:inline">TIS SQL Lab</span>
+           class="flex items-center gap-1.5 sm:gap-2 shrink-0 group">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center shadow-sm">TIS</span>
+          <span class="font-bold text-xs sm:text-base tracking-tight whitespace-nowrap"><span class="hidden sm:inline">TIS </span>SQL Lab</span>
         </a>
-        <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm overflow-x-auto">
-          <button type="button" data-view="profile" class="nav-tab is-active whitespace-nowrap">Profile</button>
-          <button type="button" data-view="practice" class="nav-tab whitespace-nowrap">Practice Business Questions</button>
-          <button type="button" data-view="learn" class="nav-tab whitespace-nowrap">Learn SQL</button>
+        <nav class="flex items-center gap-0.5 sm:gap-2 text-[11px] sm:text-sm">
+          <button type="button" data-view="practice" class="nav-tab !px-2 sm:!px-2.5 whitespace-nowrap">
+            <span class="sm:hidden">Practice</span>
+            <span class="hidden sm:inline">Practice Business Questions</span>
+          </button>
+          <button type="button" data-view="learn" class="nav-tab !px-2 sm:!px-2.5 whitespace-nowrap">Learn SQL</button>
         </nav>
       </div>
 
-      <!-- Right: User + Share + Premium + Theme -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <button id="navUserBtn" type="button"
-                class="hidden sm:inline-flex items-center gap-2 px-2 py-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <span id="navAvatar" class="w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-bold text-xs flex items-center justify-center">?</span>
-          <span id="navUserName" class="text-xs font-medium max-w-[110px] truncate">Guest</span>
+      <!-- Right: Theme + Profile Avatar + Share (Desktop) + Premium -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button id="themeToggleBtn" type="button" title="Light / Dark Mode"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition shrink-0">
+          🌙
         </button>
 
-        <button id="navShareBtn" type="button"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button id="navUserBtn" type="button" title="Your Profile"
+                class="inline-flex items-center gap-2 p-0.5 sm:px-2 sm:py-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+          <span id="navAvatar" class="w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-bold text-[11px] sm:text-xs flex items-center justify-center ring-2 ring-transparent transition">?</span>
+          <span id="navUserName" class="hidden md:inline text-xs font-medium max-w-[110px] truncate">Guest</span>
+        </button>
+
+        <button id="navShareBtn" type="button" title="Share Progress"
+                class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
           <span>↗</span>
-          <span class="hidden sm:inline">Share</span>
+          <span>Share</span>
         </button>
 
         <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener"
-           class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-sm transition">
+           class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap shrink-0">
           Premium
         </a>
-
-        <button id="themeToggleBtn" type="button" title="Light / Dark Mode"
-                class="w-8 h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition">
-          🌙
-        </button>
       </div>
     </div>
   </header>
@@ -171,6 +249,26 @@
     <!-- VIEW 1: PROFILE PAGE (Default Landing View)                       -->
     <!-- ================================================================= -->
     <section id="viewProfile" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- Slim Workshop Agenda Banner (Dismissible, No Expiry) -->
+      <div id="sqlWorkshopBanner" class="surface-card rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 border border-amber-500/25">
+        <a href="../workshop_agenda.html" class="flex items-center gap-2.5 min-w-0 group flex-1">
+          <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-500 dark:text-amber-300 border border-amber-500/30">
+            Free Workshop
+          </span>
+          <span class="text-xs sm:text-[13px] font-medium truncate group-hover:text-sky-500 dark:group-hover:text-sky-400 transition">
+            Fabric, SQL &amp; Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ
+          </span>
+          <span class="shrink-0 text-xs font-bold text-sky-600 dark:text-sky-400">
+            Vote Now →
+          </span>
+        </a>
+        <button type="button" aria-label="Close announcement"
+                onclick="document.getElementById('sqlWorkshopBanner').remove(); try{sessionStorage.setItem('tis_ws_banner_closed','1');}catch(e){}"
+                class="shrink-0 w-6 h-6 rounded-md text-muted hover:text-rose-500 flex items-center justify-center text-xs transition">
+          ✕
+        </button>
+      </div>
+      <script>try{if(sessionStorage.getItem('tis_ws_banner_closed')==='1'){var b=document.getElementById('sqlWorkshopBanner');if(b)b.remove();}}catch(e){}</script>
       <!-- Top Row: Your Profile + Progress Summary -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
         <!-- Your Profile Card -->
@@ -251,24 +349,41 @@
         </div>
       </div>
 
-      <!-- Monthly Activity Heatmap Card -->
-      <div class="surface-card rounded-2xl p-6 space-y-4">
+      <!-- GitHub-Style Compact Activity Heatmap Card -->
+      <div class="surface-card rounded-2xl px-5 py-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities completed this month</h2>
-          <div class="flex items-center gap-2 text-[11px] text-muted">
-            <span id="heatmapMonthBadge" class="font-semibold"></span>
-            <span>• Less</span>
-            <span class="w-3 h-3 rounded hm-0 inline-block"></span>
-            <span class="w-3 h-3 rounded hm-1 inline-block"></span>
-            <span class="w-3 h-3 rounded hm-2 inline-block"></span>
-            <span class="w-3 h-3 rounded hm-3 inline-block"></span>
-            <span>More</span>
+          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities in the last year</h2>
+          <span id="heatmapMonthBadge" class="text-[11px] font-medium text-muted"></span>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div class="gh-heatmap-wrap">
+            <div id="ghMonthsRow" class="gh-months-row"></div>
+            <div class="gh-body-row">
+              <div class="gh-days-col">
+                <span></span>
+                <span>Mon</span>
+                <span></span>
+                <span>Wed</span>
+                <span></span>
+                <span>Fri</span>
+                <span></span>
+              </div>
+              <div id="monthHeatmapGrid" class="gh-grid"></div>
+            </div>
           </div>
         </div>
-        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-muted">
-          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-muted">
+          <span id="heatmapActiveDaysNote">SQL Learning Activity • Past 52 Weeks</span>
+          <div class="flex items-center gap-1">
+            <span class="mr-0.5">Less</span>
+            <span class="gh-cell gh-0 inline-block"></span>
+            <span class="gh-cell gh-1 inline-block"></span>
+            <span class="gh-cell gh-2 inline-block"></span>
+            <span class="gh-cell gh-3 inline-block"></span>
+            <span class="gh-cell gh-4 inline-block"></span>
+            <span class="ml-0.5">More</span>
+          </div>
         </div>
-        <div id="monthHeatmapGrid" class="grid grid-cols-7 gap-1.5 max-w-xl"></div>
       </div>
 
       <!-- Detailed Learning & Solved History Card -->
@@ -339,9 +454,9 @@
     <!-- VIEW 2: PRACTICE BUSINESS QUESTIONS                               -->
     <!-- ================================================================= -->
     <section id="viewPractice" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left 8 cols: Search, Filters & Table -->
-        <div class="lg:col-span-8 space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Left 8 cols (2nd on mobile, below Progress): Search, Filters & Table -->
+        <div class="order-2 lg:order-1 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:row-span-2 space-y-5">
           <div>
             <h1 class="text-2xl font-extrabold tracking-tight">SQL Business Practice Questions</h1>
             <p class="text-xs sm:text-sm text-muted mt-1">
@@ -399,9 +514,8 @@
           </div>
         </div>
 
-        <!-- Right 4 cols: Your Progress Donut + Share CTA + Tags -->
-        <aside class="lg:col-span-4 space-y-6">
-          <div class="surface-card rounded-2xl p-6 space-y-4">
+        <!-- Progress Dashboard: 1st on mobile (above Business Questions), Right-Top 4 cols on desktop -->
+        <div class="order-1 lg:order-2 lg:col-span-4 lg:col-start-9 lg:row-start-1 surface-card rounded-2xl p-6 space-y-4">
             <h2 class="text-base font-bold">Your Progress</h2>
             <div class="flex items-center justify-center gap-5">
               <!-- SVG Multi-Ring Progress Donut -->
@@ -441,11 +555,11 @@
             </button>
           </div>
 
-          <div class="surface-card rounded-2xl p-6 space-y-3">
-            <h3 class="text-sm font-bold">Tags</h3>
-            <div id="pqTagsCloud" class="flex flex-wrap gap-2"></div>
-          </div>
-        </aside>
+        <!-- Tags Cloud: 3rd on mobile (below Business Questions), Right-Bottom 4 cols on desktop -->
+        <div class="order-3 lg:order-3 lg:col-span-4 lg:col-start-9 lg:row-start-2 surface-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-sm font-bold">Tags</h3>
+          <div id="pqTagsCloud" class="flex flex-wrap gap-2"></div>
+        </div>
       </div>
     </section>
 
@@ -498,23 +612,23 @@
     <!-- VIEW 4: INTERACTIVE SLIDE READER (Learn SQL or Practice Question) -->
     <!-- ================================================================= -->
     <section id="viewReader" class="hidden w-full flex-1">
-      <div class="flex min-h-[calc(100vh-56px)]">
-        <!-- Clean Left TOC Sidebar (DataLemur Tutorial Reader Style) -->
-        <aside id="readerSidebar" class="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4 overflow-y-auto space-y-4">
+      <div class="flex h-[calc(100dvh-56px)] overflow-hidden">
+        <!-- Clean Left TOC Sidebar (Independent Scroll + Collapsible Levels) -->
+        <aside id="readerSidebar" class="hidden md:flex flex-col w-64 shrink-0 h-full border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4 overflow-y-auto space-y-3">
           <button id="readerBackBtn" type="button"
-                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-rose-500 transition">
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-rose-500 transition shrink-0">
             <span>←</span><span id="readerBackLabel">Back to SQL Tutorial</span>
           </button>
-          <div id="readerTocList" class="space-y-4"></div>
+          <div id="readerTocList" class="space-y-2.5 pb-6"></div>
         </aside>
 
-        <!-- Right Stage -->
-        <div class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-[#0B1120]">
+        <!-- Right Stage (Viewport-Locked so Next Step Footer Always Stays Visible!) -->
+        <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-slate-50 dark:bg-[#0B1120]">
           <!-- Reader Sub-header -->
-          <div class="surface-card border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2">
+          <div class="surface-card border-x-0 border-t-0 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <button id="readerMobileBackBtn" type="button"
-                      class="md:hidden px-2.5 py-1 rounded-lg surface-subtle text-xs font-semibold">
+                      class="md:hidden px-2.5 py-1 rounded-lg surface-subtle text-xs font-semibold shrink-0">
                 ← Back
               </button>
               <span id="readerBreadcrumb" class="text-xs font-semibold truncate">Lesson</span>
@@ -532,11 +646,11 @@
           </div>
 
           <!-- Reader Overlay (Loading / Locked) -->
-          <div id="readerOverlay" class="hidden flex-1 flex items-center justify-center p-6"></div>
+          <div id="readerOverlay" class="hidden flex-1 flex items-center justify-center p-6 overflow-y-auto"></div>
 
-          <!-- Slide Iframe -->
+          <!-- Slide Iframe (Fills Exact Remaining Viewport Height) -->
           <iframe id="slideFrame" title="TIS Interactive SQL Lesson"
-                  class="hidden flex-1 w-full min-h-[calc(100vh-110px)] border-0"></iframe>
+                  class="hidden flex-1 w-full h-full border-0"></iframe>
         </div>
       </div>
     </section>
@@ -569,6 +683,73 @@
                 class="py-2 rounded-lg bg-[#1877F2] text-white text-xs font-semibold">
           f Share on Facebook
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE QUESTION CONGRATULATIONS & SHARE MODAL -->
+  <div id="pqCongratsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="bg-gradient-to-r from-[#1F8A70] to-emerald-600 px-6 py-4 text-white flex items-start justify-between gap-3">
+        <div>
+          <span id="pqCongratsDiffBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white tracking-wide">
+            PRACTICE SOLVED • +50 XP
+          </span>
+          <h3 class="text-xl font-extrabold tracking-tight mt-1.5">Congratulations! 🎉</h3>
+        </div>
+        <button id="closePqCongratsBtn" type="button" aria-label="Close"
+                class="text-white/80 hover:text-white text-base font-bold px-1.5 py-0.5 rounded-lg hover:bg-white/10 transition">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 p-4 space-y-2">
+          <p id="pqCongratsMessage" class="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100"></p>
+          <div class="pt-1 space-y-1">
+            <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Click link on below 👇</p>
+            <a id="pqCongratsLink" href="#" target="_blank" rel="noopener"
+               class="block text-xs font-mono text-[#1F8A70] dark:text-emerald-300 underline break-all hover:opacity-80"></a>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="pqCongratsCaption" class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              LinkedIn / Facebook Share Post Preview
+            </label>
+            <span class="text-[11px] text-muted">Editable before sharing</span>
+          </div>
+          <textarea id="pqCongratsCaption" rows="5"
+                    class="w-full rounded-xl surface-subtle px-3.5 py-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="pqCongratsLinkedinBtn" type="button"
+                  class="py-2.5 px-4 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>in</span><span>Share on LinkedIn</span>
+          </button>
+          <button id="pqCongratsFacebookBtn" type="button"
+                  class="py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-[#145DBF] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>f</span><span>Share on Facebook</span>
+          </button>
+        </div>
+
+        <button id="pqCongratsCopyBtn" type="button"
+                class="w-full py-2 px-4 rounded-xl surface-subtle hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-xs font-semibold transition">
+          📋 Copy Caption &amp; Link
+        </button>
+
+        <p id="pqCongratsToast" class="hidden text-center text-xs font-medium text-emerald-600 dark:text-emerald-400"></p>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button id="pqCongratsDoneBtn" type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-slate-700 dark:hover:text-slate-200">
+            Close
+          </button>
+          <button id="pqCongratsNextBtn" type="button"
+                  class="px-4 py-2 rounded-lg bg-[#1F8A70] hover:bg-[#166d58] text-white text-xs font-semibold transition">
+            Next Question →
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -606,6 +787,62 @@
         { code: "SQL_L3_WEB", title: "Advanced SQL", short: "Advanced SQL" }
       ];
 
+      const SQL_LEVEL_OFFERS = {
+        SQL_L1_WEB: { code: "SQL_L1_WEB", label: "SQL Level 1", subtitle: "Basic SQL", price: "30,000 MMK", href: "../enroll.html?course=SQL_L1" },
+        SQL_L2_WEB: { code: "SQL_L2_WEB", label: "SQL Level 2", subtitle: "Intermediate SQL", price: "35,000 MMK", href: "../enroll.html?course=SQL_L2" },
+        SQL_L3_WEB: { code: "SQL_L3_WEB", label: "SQL Level 3", subtitle: "Advanced SQL", price: "35,000 MMK", href: "../enroll.html?course=SQL_L3" }
+      };
+
+      function updateSqlUpgradeFloat(viewName) {
+        const wrap = document.getElementById("sqlUpgradeFloat");
+        const pop = document.getElementById("sqlUpgradePopover");
+        const listEl = document.getElementById("sqlUpgradeList");
+        if (!wrap || !listEl) return;
+
+        const v = viewName || currentView;
+        const allowedViews = ["profile", "practice", "learn"];
+        const dismissed = sessionStorage.getItem("tis_sql_bubble_dismissed") === "1";
+        const unlocked = (dashboard && Array.isArray(dashboard.unlocked_classes)) ? dashboard.unlocked_classes : [];
+        const levelKeys = ["SQL_L1_WEB", "SQL_L2_WEB", "SQL_L3_WEB"];
+        const allUnlocked = levelKeys.every((k) => unlocked.includes(k));
+
+        if (!dashboard || !allowedViews.includes(v) || dismissed || allUnlocked) {
+          wrap.classList.add("hidden");
+          wrap.classList.remove("flex");
+          if (pop) pop.classList.add("hidden");
+          return;
+        }
+
+        listEl.innerHTML = levelKeys.map((key) => {
+          const item = SQL_LEVEL_OFFERS[key];
+          const owned = unlocked.includes(key);
+          return `
+            <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl surface-subtle">
+              <div class="min-w-0">
+                <div class="text-xs font-medium leading-tight">${item.label} <span class="text-muted">• ${item.subtitle}</span></div>
+                <div class="text-[11px] text-sky-600 dark:text-sky-300 mt-0.5">${item.price}</div>
+              </div>
+              ${owned
+                ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">✓ Unlocked</span>`
+                : `<a href="${item.href}" data-sql-popover-enroll class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500 hover:bg-sky-400 text-white transition whitespace-nowrap">Unlock →</a>`
+              }
+            </div>`;
+        }).join("");
+
+        listEl.querySelectorAll("[data-sql-popover-enroll]").forEach((a) => {
+          a.addEventListener("click", (e) => {
+            if (pop) pop.classList.add("hidden");
+            if (window.openTisEnrollPopup) {
+              e.preventDefault();
+              window.openTisEnrollPopup(a.href);
+            }
+          });
+        });
+
+        wrap.classList.remove("hidden");
+        wrap.classList.add("flex");
+      }
+
       let catalog = [];
       let dashboard = null;
       let currentView = "profile";
@@ -613,6 +850,18 @@
       let activeReaderKind = "lesson"; // "lesson" | "practice"
       let activeTagFilter = "";
       let selectedFbTag = "Helpful";
+      const tocFoldState = { SQL_L1_WEB: true, SQL_L2_WEB: false, SQL_L3_WEB: false };
+      const learnFoldState = { SQL_L1_WEB: true, SQL_L2_WEB: true, SQL_L3_WEB: true };
+
+      function formatModuleLessonLabel(lessonId, fallbackIdx) {
+        const m = String(lessonId || "").match(/_(\d{1,2})([A-Z])$/i);
+        if (m) {
+          const modNum = String(parseInt(m[1], 10)).padStart(2, "0");
+          const lesNum = String(m[2].toUpperCase().charCodeAt(0) - 64).padStart(2, "0");
+          return `Module-${modNum} • Lesson-${lesNum}`;
+        }
+        return `Lesson-${String((fallbackIdx || 0) + 1).padStart(2, "0")}`;
+      }
       let lastCompletedPayload = null;
       const slideCache = {};
 
@@ -660,7 +909,8 @@
           .replace(/"/g, "&quot;");
       }
 
-      // ---- Centralized Light-Mode Contrast Fix for Embedded Slides ----
+      // ---- Centralized Light-Mode Contrast Fix + Pure JS SQL Autocomplete Injector ----
+      const TIS_SQL_AUTOCOMPLETE_JS = "\n(function () {\n  if (window.__TIS_SQL_AC_INIT__) return;\n  window.__TIS_SQL_AC_INIT__ = true;\n\n  var STORAGE_KEY = \"tis_sql_autohint\";\n  function isHintEnabled() {\n    try { return localStorage.getItem(STORAGE_KEY) !== \"off\"; } catch (e) { return true; }\n  }\n  function setHintEnabled(val) {\n    try { localStorage.setItem(STORAGE_KEY, val ? \"on\" : \"off\"); } catch (e) {}\n  }\n\n  var SQL_KEYWORDS = [\n    \"SELECT\", \"FROM\", \"WHERE\", \"GROUP BY\", \"HAVING\", \"ORDER BY\", \"LIMIT\", \"OFFSET\",\n    \"AS\", \"DISTINCT\", \"AND\", \"OR\", \"NOT\", \"IN\", \"NOT IN\", \"BETWEEN\", \"LIKE\",\n    \"IS NULL\", \"IS NOT NULL\", \"ASC\", \"DESC\",\n    \"INNER JOIN\", \"LEFT JOIN\", \"RIGHT JOIN\", \"JOIN\", \"ON\",\n    \"UNION\", \"UNION ALL\", \"CASE\", \"WHEN\", \"THEN\", \"ELSE\", \"END\",\n    \"WITH\", \"OVER\", \"PARTITION BY\"\n  ];\n  var SQL_FUNCTIONS = [\n    { label: \"COUNT(*)\", insert: \"COUNT(*)\", cursorBack: 0 },\n    { label: \"COUNT(DISTINCT )\", insert: \"COUNT(DISTINCT )\", cursorBack: 1 },\n    { label: \"COUNT()\", insert: \"COUNT()\", cursorBack: 1 },\n    { label: \"SUM()\", insert: \"SUM()\", cursorBack: 1 },\n    { label: \"AVG()\", insert: \"AVG()\", cursorBack: 1 },\n    { label: \"MIN()\", insert: \"MIN()\", cursorBack: 1 },\n    { label: \"MAX()\", insert: \"MAX()\", cursorBack: 1 },\n    { label: \"ROUND()\", insert: \"ROUND(, 2)\", cursorBack: 4 },\n    { label: \"COALESCE()\", insert: \"COALESCE(, 0)\", cursorBack: 4 },\n    { label: \"IFNULL()\", insert: \"IFNULL(, 0)\", cursorBack: 4 },\n    { label: \"UPPER()\", insert: \"UPPER()\", cursorBack: 1 },\n    { label: \"LOWER()\", insert: \"LOWER()\", cursorBack: 1 },\n    { label: \"LENGTH()\", insert: \"LENGTH()\", cursorBack: 1 },\n    { label: \"SUBSTR()\", insert: \"SUBSTR(, 1, 4)\", cursorBack: 7 },\n    { label: \"STRFTIME()\", insert: \"STRFTIME('%Y-%m', )\", cursorBack: 1 },\n    { label: \"ROW_NUMBER() OVER ()\", insert: \"ROW_NUMBER() OVER ()\", cursorBack: 1 },\n    { label: \"RANK() OVER ()\", insert: \"RANK() OVER ()\", cursorBack: 1 },\n    { label: \"DENSE_RANK() OVER ()\", insert: \"DENSE_RANK() OVER ()\", cursorBack: 1 }\n  ];\n\n  var SKIP_COL_TOKENS = {\n    \"PRIMARY\": 1, \"KEY\": 1, \"FOREIGN\": 1, \"CONSTRAINT\": 1, \"UNIQUE\": 1, \"CHECK\": 1,\n    \"INTEGER\": 1, \"INT\": 1, \"TEXT\": 1, \"REAL\": 1, \"NUMERIC\": 1, \"BLOB\": 1, \"VARCHAR\": 1,\n    \"DECIMAL\": 1, \"DATE\": 1, \"DATETIME\": 1, \"BOOLEAN\": 1, \"NOT\": 1, \"NULL\": 1, \"DEFAULT\": 1,\n    \"AUTOINCREMENT\": 1, \"REFERENCES\": 1\n  };\n\n  function collectSchemaCatalog() {\n    var tables = {};\n    var cols = {};\n\n    // 1. Parse CREATE TABLE statements from inline <script> blocks\n    var scripts = document.querySelectorAll(\"script\");\n    var ctRegex = /CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s*\\(([^;]+?)\\)/gi;\n    for (var s = 0; s < scripts.length; s++) {\n      var txt = scripts[s].textContent || \"\";\n      if (txt.indexOf(\"CREATE TABLE\") === -1 && txt.indexOf(\"create table\") === -1) continue;\n      // Unescape \\n inside JS string literals so column lines parse cleanly\n      var normalized = txt.replace(/\\\\n/g, \"\\n\").replace(/\\\\t/g, \" \");\n      var m;\n      ctRegex.lastIndex = 0;\n      while ((m = ctRegex.exec(normalized)) !== null) {\n        var tName = m[1];\n        if (tName && !SKIP_COL_TOKENS[tName.toUpperCase()]) tables[tName] = true;\n        var body = m[2] || \"\";\n        // Split top-level commas (ignore commas inside DECIMAL(10,2))\n        var depth = 0, start = 0, parts = [];\n        for (var i = 0; i < body.length; i++) {\n          var ch = body[i];\n          if (ch === \"(\") depth++;\n          else if (ch === \")\") depth = Math.max(0, depth - 1);\n          else if (ch === \",\" && depth === 0) { parts.push(body.slice(start, i)); start = i + 1; }\n        }\n        parts.push(body.slice(start));\n        for (var p = 0; p < parts.length; p++) {\n          var line = parts[p].trim();\n          var cm = line.match(/^[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s+/);\n          if (cm && cm[1] && !SKIP_COL_TOKENS[cm[1].toUpperCase()]) {\n            cols[cm[1]] = true;\n          }\n        }\n      }\n    }\n\n    // 2. Scan rendered Practice Table <th> headers as fallback/supplement\n    var ths = document.querySelectorAll(\"table th\");\n    for (var t = 0; t < ths.length; t++) {\n      var h = (ths[t].textContent || \"\").trim();\n      if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(h) && !SKIP_COL_TOKENS[h.toUpperCase()]) {\n        cols[h] = true;\n      }\n    }\n\n    // 3. Live SQLite db if exposed on window\n    try {\n      if (window.db && typeof window.db.exec === \"function\") {\n        var res = window.db.exec(\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'\");\n        if (res && res[0] && res[0].values) {\n          res[0].values.forEach(function (row) {\n            var tn = String(row[0] || \"\");\n            if (tn) {\n              tables[tn] = true;\n              var info = window.db.exec(\"PRAGMA table_info(\" + tn + \")\");\n              if (info && info[0] && info[0].values) {\n                info[0].values.forEach(function (r) { if (r[1]) cols[String(r[1])] = true; });\n              }\n            }\n          });\n        }\n      }\n    } catch (e) {}\n\n    var items = [];\n    Object.keys(tables).sort().forEach(function (name) {\n      items.push({ label: name, insert: name, cursorBack: 0, kind: \"TBL\", kindLabel: \"TABLE\" });\n    });\n    Object.keys(cols).sort().forEach(function (name) {\n      if (!tables[name]) items.push({ label: name, insert: name, cursorBack: 0, kind: \"COL\", kindLabel: \"COL\" });\n    });\n    SQL_KEYWORDS.forEach(function (kw) {\n      items.push({ label: kw, insert: kw, cursorBack: 0, kind: \"KW\", kindLabel: \"SQL\" });\n    });\n    SQL_FUNCTIONS.forEach(function (fn) {\n      items.push({ label: fn.label, insert: fn.insert, cursorBack: fn.cursorBack, kind: \"FN\", kindLabel: \"FUNC\" });\n    });\n    return items;\n  }\n\n  function isSqlTextarea(ta) {\n    if (!ta || ta.tagName !== \"TEXTAREA\") return false;\n    if (ta.readOnly || ta.disabled) return false;\n    var id = (ta.id || \"\").toLowerCase();\n    if (id.indexOf(\"share\") !== -1 || id.indexOf(\"feedback\") !== -1 || id.indexOf(\"note\") !== -1) return false;\n    var cls = (ta.className || \"\").toLowerCase();\n    var ph = (ta.getAttribute(\"placeholder\") || \"\").toLowerCase();\n    var val = (ta.value || \"\").toUpperCase();\n    if (id.indexOf(\"sql\") !== -1 || id.indexOf(\"query\") !== -1 || id.indexOf(\"editor\") !== -1) return true;\n    if (cls.indexOf(\"sql\") !== -1 || cls.indexOf(\"code\") !== -1 || cls.indexOf(\"font-mono\") !== -1) return true;\n    if (ph.indexOf(\"select\") !== -1 || ph.indexOf(\"sql\") !== -1 || ph.indexOf(\"query\") !== -1) return true;\n    if (val.indexOf(\"SELECT\") !== -1 || val.indexOf(\"-- \") !== -1) return true;\n    return false;\n  }\n\n  // Caret coordinate calculator using a hidden mirror div\n  var MIRROR_PROPS = [\n    \"direction\", \"boxSizing\", \"width\", \"height\", \"overflowX\", \"overflowY\",\n    \"borderTopWidth\", \"borderRightWidth\", \"borderBottomWidth\", \"borderLeftWidth\",\n    \"paddingTop\", \"paddingRight\", \"paddingBottom\", \"paddingLeft\",\n    \"fontStyle\", \"fontVariant\", \"fontWeight\", \"fontStretch\", \"fontSize\",\n    \"fontSizeAdjust\", \"lineHeight\", \"fontFamily\", \"textAlign\", \"textTransform\",\n    \"textIndent\", \"textDecoration\", \"letterSpacing\", \"wordSpacing\", \"tabSize\"\n  ];\n  function getCaretViewportPos(ta, pos) {\n    var div = document.createElement(\"div\");\n    var style = window.getComputedStyle(ta);\n    div.style.position = \"fixed\";\n    div.style.visibility = \"hidden\";\n    div.style.whiteSpace = \"pre-wrap\";\n    div.style.wordWrap = \"break-word\";\n    div.style.top = \"0px\";\n    div.style.left = \"-9999px\";\n    for (var i = 0; i < MIRROR_PROPS.length; i++) {\n      var p = MIRROR_PROPS[i];\n      div.style[p] = style[p];\n    }\n    div.textContent = ta.value.substring(0, pos);\n    var span = document.createElement(\"span\");\n    span.textContent = ta.value.substring(pos) || \".\";\n    div.appendChild(span);\n    document.body.appendChild(div);\n    var rect = ta.getBoundingClientRect();\n    var lh = parseFloat(style.lineHeight) || (parseFloat(style.fontSize) || 14) * 1.4;\n    var left = rect.left + span.offsetLeft - ta.scrollLeft;\n    var top = rect.top + span.offsetTop - ta.scrollTop + lh + 2;\n    document.body.removeChild(div);\n    return { left: left, top: top };\n  }\n\n  var popup = null;\n  var activeTa = null;\n  var activeMatches = [];\n  var activeIdx = 0;\n  var activeTokenStart = 0;\n  var catalogCache = null;\n\n  function ensurePopup() {\n    if (popup) return popup;\n    popup = document.createElement(\"div\");\n    popup.id = \"tis-sql-ac-popup\";\n    popup.className = \"tis-sql-ac-popup\";\n    popup.style.display = \"none\";\n    document.body.appendChild(popup);\n    return popup;\n  }\n\n  function hidePopup() {\n    if (popup) popup.style.display = \"none\";\n    activeMatches = [];\n    activeIdx = 0;\n  }\n\n  function getMatches(prefix, forceAll) {\n    if (!catalogCache || catalogCache.length < 35) catalogCache = collectSchemaCatalog();\n    var up = (prefix || \"\").toUpperCase();\n    if (!up && !forceAll) return [];\n    var starts = [], contains = [];\n    for (var i = 0; i < catalogCache.length; i++) {\n      var it = catalogCache[i];\n      var lblUp = it.label.toUpperCase();\n      if (!up) {\n        starts.push(it);\n      } else if (lblUp === up) {\n        // Exact match already typed \u2014 don't pop up unless forced\n        if (forceAll) starts.push(it);\n      } else if (lblUp.indexOf(up) === 0) {\n        starts.push(it);\n      } else if (up.length >= 2 && lblUp.indexOf(up) !== -1) {\n        contains.push(it);\n      }\n    }\n    // Sort prefix matches: exact prefix shorter labels first, keeping TBL/COL/KW balanced\n    var rank = { KW: 1, TBL: 2, COL: 2, FN: 3 };\n    starts.sort(function (a, b) {\n      if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];\n      return a.label.length - b.label.length;\n    });\n    return starts.concat(contains).slice(0, 8);\n  }\n\n  function applySelection(idx) {\n    if (!activeTa || !activeMatches[idx]) return;\n    var item = activeMatches[idx];\n    var val = activeTa.value;\n    var end = activeTa.selectionStart;\n    var before = val.substring(0, activeTokenStart);\n    var after = val.substring(end);\n    activeTa.value = before + item.insert + after;\n    var newCaret = before.length + item.insert.length - (item.cursorBack || 0);\n    activeTa.setSelectionRange(newCaret, newCaret);\n    activeTa.focus();\n    activeTa.dispatchEvent(new Event(\"input\", { bubbles: true }));\n    hidePopup();\n  }\n\n  function renderPopup(ta) {\n    var box = ensurePopup();\n    if (!activeMatches.length) { hidePopup(); return; }\n    box.innerHTML = \"\";\n    activeMatches.forEach(function (item, idx) {\n      var row = document.createElement(\"div\");\n      row.className = \"tis-sql-ac-item\" + (idx === activeIdx ? \" is-active\" : \"\");\n      row.innerHTML =\n        '<span class=\"tis-sql-ac-label\">' + item.label.replace(/</g, \"&lt;\") + '</span>' +\n        '<span class=\"tis-sql-ac-badge tis-ac-' + item.kind.toLowerCase() + '\">' + item.kindLabel + '</span>';\n      row.addEventListener(\"mousedown\", function (e) {\n        e.preventDefault();\n        applySelection(idx);\n      });\n      box.appendChild(row);\n    });\n    var pos = getCaretViewportPos(ta, ta.selectionStart);\n    box.style.display = \"block\";\n    var bw = box.offsetWidth || 230;\n    var bh = box.offsetHeight || 180;\n    var left = Math.min(Math.max(8, pos.left), Math.max(8, window.innerWidth - bw - 12));\n    var top = pos.top;\n    if (top + bh > window.innerHeight - 10) {\n      top = Math.max(8, pos.top - bh - 26);\n    }\n    box.style.left = left + \"px\";\n    box.style.top = top + \"px\";\n  }\n\n  function updateAutocomplete(ta, forceAll) {\n    if (!isHintEnabled() && !forceAll) { hidePopup(); return; }\n    var pos = ta.selectionStart;\n    if (pos !== ta.selectionEnd) { hidePopup(); return; }\n    var textBefore = ta.value.substring(0, pos);\n    // Do not trigger inside single-quoted string or -- comment on current line\n    var lineStart = textBefore.lastIndexOf(\"\\n\") + 1;\n    var curLine = textBefore.substring(lineStart);\n    if (curLine.indexOf(\"--\") !== -1) { hidePopup(); return; }\n    var quotes = (curLine.match(/'/g) || []).length;\n    if (quotes % 2 === 1) { hidePopup(); return; }\n\n    var m = textBefore.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);\n    var prefix = m ? m[1] : \"\";\n    if (!prefix && !forceAll) { hidePopup(); return; }\n    activeTa = ta;\n    activeTokenStart = pos - prefix.length;\n    activeMatches = getMatches(prefix, forceAll);\n    activeIdx = 0;\n    renderPopup(ta);\n  }\n\n  function refreshAllToggleButtons() {\n    var on = isHintEnabled();\n    var btns = document.querySelectorAll(\".tis-ac-toggle-btn\");\n    for (var i = 0; i < btns.length; i++) {\n      btns[i].classList.toggle(\"is-on\", on);\n      btns[i].textContent = on ? \"\u2728 Auto-Hint: ON\" : \"Auto-Hint: OFF\";\n      btns[i].title = on ? \"SQL Code Autocomplete \u1016\u103d\u1004\u1037\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1015\u102d\u1010\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\" : \"SQL Code Autocomplete \u1015\u102d\u1010\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1016\u103d\u1004\u1037\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\";\n    }\n    if (!on) hidePopup();\n  }\n\n  function attachToggleNear(ta) {\n    if (ta.dataset.tisAcToggleAttached) return;\n    ta.dataset.tisAcToggleAttached = \"1\";\n    var btn = document.createElement(\"button\");\n    btn.type = \"button\";\n    btn.className = \"tis-ac-toggle-btn\";\n    btn.addEventListener(\"click\", function (e) {\n      e.preventDefault();\n      e.stopPropagation();\n      setHintEnabled(!isHintEnabled());\n      refreshAllToggleButtons();\n      ta.focus();\n    });\n\n    // Try placing cleanly inside the nearest editor header bar if present\n    var placed = false;\n    var prev = ta.previousElementSibling;\n    if (prev && prev.tagName === \"DIV\" && prev.children.length >= 1 && prev.offsetHeight > 16 && prev.offsetHeight < 56) {\n      var rightGroup = document.createElement(\"div\");\n      rightGroup.style.display = \"inline-flex\";\n      rightGroup.style.alignItems = \"center\";\n      rightGroup.style.gap = \"8px\";\n      if (prev.lastElementChild && prev.children.length >= 2) {\n        var lastEl = prev.lastElementChild;\n        prev.insertBefore(rightGroup, lastEl);\n        rightGroup.appendChild(btn);\n        rightGroup.appendChild(lastEl);\n      } else {\n        prev.appendChild(btn);\n      }\n      placed = true;\n    }\n    if (!placed && ta.parentNode) {\n      var bar = document.createElement(\"div\");\n      bar.style.display = \"flex\";\n      bar.style.justifyContent = \"flex-end\";\n      bar.style.marginBottom = \"4px\";\n      bar.appendChild(btn);\n      ta.parentNode.insertBefore(bar, ta);\n    }\n    refreshAllToggleButtons();\n  }\n\n  function attachToTextarea(ta) {\n    if (!isSqlTextarea(ta) || ta.dataset.tisAcBound) return;\n    ta.dataset.tisAcBound = \"1\";\n    attachToggleNear(ta);\n\n    ta.addEventListener(\"input\", function () {\n      updateAutocomplete(ta, false);\n    });\n    ta.addEventListener(\"keydown\", function (e) {\n      if (e.ctrlKey && e.code === \"Space\") {\n        e.preventDefault();\n        catalogCache = collectSchemaCatalog();\n        updateAutocomplete(ta, true);\n        return;\n      }\n      if (!popup || popup.style.display === \"none\" || !activeMatches.length) return;\n      if (e.key === \"ArrowDown\") {\n        e.preventDefault();\n        activeIdx = (activeIdx + 1) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"ArrowUp\") {\n        e.preventDefault();\n        activeIdx = (activeIdx - 1 + activeMatches.length) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"Tab\" || (e.key === \"Enter\" && !e.ctrlKey && !e.metaKey)) {\n        e.preventDefault();\n        applySelection(activeIdx);\n      } else if (e.key === \"Escape\") {\n        e.preventDefault();\n        hidePopup();\n      }\n    });\n    ta.addEventListener(\"blur\", function () {\n      setTimeout(hidePopup, 140);\n    });\n    ta.addEventListener(\"scroll\", hidePopup);\n  }\n\n  function scanEditors() {\n    catalogCache = collectSchemaCatalog();\n    var list = document.querySelectorAll(\"textarea\");\n    for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n  }\n\n  if (document.readyState === \"loading\") {\n    document.addEventListener(\"DOMContentLoaded\", scanEditors);\n  } else {\n    scanEditors();\n  }\n  setTimeout(scanEditors, 500);\n  setTimeout(scanEditors, 1600);\n\n  if (window.MutationObserver) {\n    var obs = new MutationObserver(function () {\n      var list = document.querySelectorAll(\"textarea\");\n      for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n    });\n    if (document.body) obs.observe(document.body, { childList: true, subtree: true });\n  }\n})();\n";
       function patchSlideLightModeHtml(rawHtml) {
         if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
         const twConfigTag = `<script>if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }<\/script>`;
@@ -682,7 +932,99 @@
             background-color: #F8FAFC !important;
             border-color: #CBD5E1 !important;
           }
+
+          .tis-sql-ac-popup {
+            position: fixed;
+            z-index: 99999;
+            min-width: 215px;
+            max-width: 310px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+            padding: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            color: #0F172A;
+          }
+          body.dark .tis-sql-ac-popup, html.dark .tis-sql-ac-popup {
+            background: #0F172A;
+            border-color: #334155;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            color: #F1F5F9;
+          }
+          .tis-sql-ac-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.1s ease;
+          }
+          .tis-sql-ac-item:hover, .tis-sql-ac-item.is-active {
+            background: #ECFDF5;
+            color: #065F46;
+          }
+          body.dark .tis-sql-ac-item:hover, body.dark .tis-sql-ac-item.is-active,
+          html.dark .tis-sql-ac-item:hover, html.dark .tis-sql-ac-item.is-active {
+            background: rgba(31, 138, 112, 0.25);
+            color: #6EE7B7;
+          }
+          .tis-sql-ac-label {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .tis-sql-ac-badge {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+          }
+          .tis-ac-kw { background: #EFF6FF; color: #1D4ED8; }
+          .tis-ac-fn { background: #FAF5FF; color: #7E22CE; }
+          .tis-ac-tbl { background: #FEF3C7; color: #B45309; }
+          .tis-ac-col { background: #ECFDF5; color: #047857; }
+          body.dark .tis-ac-kw, html.dark .tis-ac-kw { background: rgba(59,130,246,0.2); color: #93C5FD; }
+          body.dark .tis-ac-fn, html.dark .tis-ac-fn { background: rgba(168,85,247,0.2); color: #D8B4FE; }
+          body.dark .tis-ac-tbl, html.dark .tis-ac-tbl { background: rgba(245,158,11,0.2); color: #FCD34D; }
+          body.dark .tis-ac-col, html.dark .tis-ac-col { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+          .tis-ac-toggle-btn {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #64748B;
+            cursor: pointer;
+            line-height: 1.3;
+            transition: all 0.15s ease;
+          }
+          .tis-ac-toggle-btn.is-on {
+            border-color: #1F8A70;
+            background: #ECFDF5;
+            color: #0F766E;
+          }
+          body.dark .tis-ac-toggle-btn, html.dark .tis-ac-toggle-btn {
+            border-color: #334155;
+            background: #1E293B;
+            color: #94A3B8;
+          }
+          body.dark .tis-ac-toggle-btn.is-on, html.dark .tis-ac-toggle-btn.is-on {
+            border-color: #1F8A70;
+            background: rgba(31, 138, 112, 0.22);
+            color: #6EE7B7;
+          }
+
         <\/style>`;
+        const acScriptTag = `<script id="tis-sql-autocomplete">\n` + TIS_SQL_AUTOCOMPLETE_JS + `\n<\/script>`;
         let out = rawHtml;
         if (out.includes("cdn.tailwindcss.com")) {
           out = out.replace(/(<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>)/i, `$1\n${twConfigTag}`);
@@ -691,6 +1033,11 @@
           out = out.replace("</head>", `${lightCssTag}\n</head>`);
         } else {
           out = `${twConfigTag}\n${lightCssTag}\n` + out;
+        }
+        if (out.includes("</body>")) {
+          out = out.replace("</body>", `${acScriptTag}\n</body>`);
+        } else {
+          out = out + `\n${acScriptTag}`;
         }
         return out;
       }
@@ -706,6 +1053,11 @@
             (viewName === "reader" && btn.getAttribute("data-view") === (activeReaderKind === "practice" ? "practice" : "learn"));
           btn.classList.toggle("is-active", match);
         });
+        const navAv = document.getElementById("navAvatar");
+        if (navAv) {
+          navAv.classList.toggle("ring-rose-500", viewName === "profile");
+          navAv.classList.toggle("ring-transparent", viewName !== "profile");
+        }
 
         if (viewName === "login") document.getElementById("viewLoginGate").classList.remove("hidden");
         else if (viewName === "loading") document.getElementById("viewLoading").classList.remove("hidden");
@@ -721,6 +1073,7 @@
         } else if (viewName === "reader") {
           document.getElementById("viewReader").classList.remove("hidden");
         }
+        updateSqlUpgradeFloat(viewName);
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
@@ -813,27 +1166,80 @@
         document.getElementById("profMedCount").textContent = `${stats.diffStats.Medium.done} / ${stats.diffStats.Medium.total}`;
         document.getElementById("profHardCount").textContent = `${stats.diffStats.Hard.done} / ${stats.diffStats.Hard.total}`;
 
-        // Monthly Activity Heatmap
+        // GitHub-Style 52-Week Activity Heatmap
         const ma = dashboard.month_activity || { year: new Date().getFullYear(), month: new Date().getMonth() + 1, label: "", total: 0, daily: {} };
-        document.getElementById("heatmapHeading").textContent = `${ma.total} activities solved in ${ma.label || "this month"}`;
-        document.getElementById("heatmapMonthBadge").textContent = ma.label || "";
+        const dailyCounts = Object.assign({}, ma.daily || {});
+        const histForMap = (dashboard && dashboard.history) || [];
+        const histDaily = {};
+        histForMap.forEach((h) => {
+          const mDate = String(h.updated_at || "").match(/^(\d{4}-\d{2}-\d{2})/);
+          if (mDate) histDaily[mDate[1]] = (histDaily[mDate[1]] || 0) + 1;
+        });
+        Object.keys(histDaily).forEach((k) => {
+          dailyCounts[k] = Math.max(dailyCounts[k] || 0, histDaily[k]);
+        });
 
-        const firstDay = new Date(ma.year, ma.month - 1, 1).getDay();
-        const daysInMonth = new Date(ma.year, ma.month, 0).getDate();
-        const grid = document.getElementById("monthHeatmapGrid");
-        let html = "";
-        for (let b = 0; b < firstDay; b++) {
-          html += `<div></div>`;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        // Align end to Saturday of current week, start 52 weeks earlier on Sunday (53 columns total)
+        const endSat = new Date(today);
+        endSat.setDate(today.getDate() + (6 - today.getDay()));
+        const startSun = new Date(endSat);
+        startSun.setDate(endSat.getDate() - (53 * 7 - 1));
+
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const fmtKey = (dt) => {
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, "0");
+          const d = String(dt.getDate()).padStart(2, "0");
+          return `${y}-${m}-${d}`;
+        };
+
+        let gridHtml = "";
+        let monthsHtml = "";
+        let totalYearActs = 0;
+        let activeDaysCount = 0;
+        let lastLabeledMonth = -1;
+
+        for (let w = 0; w < 53; w++) {
+          const weekStart = new Date(startSun);
+          weekStart.setDate(startSun.getDate() + w * 7);
+          const wkMonth = weekStart.getMonth();
+          if (wkMonth !== lastLabeledMonth) {
+            monthsHtml += `<span>${monthNames[wkMonth]}</span>`;
+            lastLabeledMonth = wkMonth;
+          } else {
+            monthsHtml += `<span></span>`;
+          }
+
+          for (let dow = 0; dow < 7; dow++) {
+            const cellDate = new Date(weekStart);
+            cellDate.setDate(weekStart.getDate() + dow);
+            if (cellDate > today) {
+              gridHtml += `<div class="gh-cell is-future"></div>`;
+              continue;
+            }
+            const key = fmtKey(cellDate);
+            const cnt = dailyCounts[key] || 0;
+            if (cnt > 0) {
+              totalYearActs += cnt;
+              activeDaysCount += 1;
+            }
+            const lvl = cnt === 0 ? "gh-0" : cnt === 1 ? "gh-1" : cnt <= 3 ? "gh-2" : cnt <= 6 ? "gh-3" : "gh-4";
+            const niceDate = `${monthNames[cellDate.getMonth()]} ${cellDate.getDate()}, ${cellDate.getFullYear()}`;
+            const tip = cnt === 0
+              ? `No activities on ${niceDate}`
+              : `${cnt} ${cnt === 1 ? "activity" : "activities"} on ${niceDate}`;
+            gridHtml += `<div class="gh-cell ${lvl}" title="${tip}"></div>`;
+          }
         }
-        const mm = String(ma.month).padStart(2, "0");
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dd = String(d).padStart(2, "0");
-          const key = `${ma.year}-${mm}-${dd}`;
-          const cnt = (ma.daily && ma.daily[key]) || 0;
-          const lvlClass = cnt === 0 ? "hm-0" : cnt === 1 ? "hm-1" : cnt === 2 ? "hm-2" : "hm-3";
-          html += `<div class="heatmap-cell ${lvlClass}" title="${key}: ${cnt} activity">${d}</div>`;
-        }
-        grid.innerHTML = html;
+
+        const displayTotal = Math.max(totalYearActs, ma.total || 0);
+        document.getElementById("heatmapHeading").textContent = `${displayTotal} ${displayTotal === 1 ? "activity" : "activities"} in the last year`;
+        document.getElementById("heatmapMonthBadge").textContent = ma.label ? `${ma.label}: ${ma.total || 0} solved` : "";
+        document.getElementById("heatmapActiveDaysNote").textContent = `Active days: ${activeDaysCount} • Past 52 weeks`;
+        document.getElementById("ghMonthsRow").innerHTML = monthsHtml;
+        document.getElementById("monthHeatmapGrid").innerHTML = gridHtml;
 
         // Share & Referral Link
         const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(dashboard.referral_code || "TIS")}`;
@@ -852,11 +1258,11 @@
               const matched = catalog.find((c) => c.lesson_id === h.lesson_id);
               const title = (matched && matched.title_en) || h.lesson_id;
               const typeBadge = h.kind === "practice"
-                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Practice</span>`
-                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">Learn SQL</span>`;
+                ? `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Practice</span>`
+                : `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"><span class="sm:hidden">Learn</span><span class="hidden sm:inline">Learn SQL</span></span>`;
               const statusHtml = h.completed
-                ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Completed</span>`
-                : `<span class="text-amber-600 dark:text-amber-400 font-medium">In Progress</span>`;
+                ? `<span class="whitespace-nowrap text-emerald-600 dark:text-emerald-400 font-semibold">✓ Completed</span>`
+                : `<span class="whitespace-nowrap text-amber-600 dark:text-amber-400 font-medium">In Progress</span>`;
               return `
                 <tr data-hist-lid="${escHtml(h.lesson_id)}" data-hist-kind="${escHtml(h.kind)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
                   <td class="py-2.5 px-3 font-medium">${escHtml(title)}</td>
@@ -1026,17 +1432,28 @@
       });
       document.getElementById("pqJumpShareBtn").addEventListener("click", () => switchView("profile"));
 
-      // ---- VIEW 3: LEARN SQL OVERVIEW (Basic / Intermediate / Advanced Cards) ----
+      // ---- VIEW 3: LEARN SQL OVERVIEW (Basic / Intermediate / Advanced Collapsible Cards) ----
       function renderLearnView() {
         const stats = computeStats();
         const container = document.getElementById("learnSectionsContainer");
-        container.innerHTML = LEARN_GROUPS.map((grp, gIdx) => {
+        const unlockedClasses = (dashboard && Array.isArray(dashboard.unlocked_classes)) ? dashboard.unlocked_classes : [];
+        container.innerHTML = LEARN_GROUPS.map((grp) => {
           const items = stats.lessons.filter((l) => l.class_code === grp.code);
+          const doneCnt = items.filter((l) => stats.solvedLessons.has(l.lesson_id)).length;
+          const isOpen = learnFoldState[grp.code] !== false;
+          const isGrpUnlocked = unlockedClasses.includes(grp.code);
+          const grpOffer = SQL_LEVEL_OFFERS[grp.code];
+          const unlockPillHtml = (!isGrpUnlocked && grpOffer)
+            ? `<a href="${grpOffer.href}" data-level-unlock-btn
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/25 hover:bg-sky-500/20 transition whitespace-nowrap">
+                 🔓 Unlock • ${grpOffer.price}
+               </a>`
+            : "";
           const cardsHtml = items.length === 0
             ? `<div class="col-span-full text-center py-6 text-xs text-muted surface-subtle rounded-xl">Coming soon — Slide_Catalog တွင် ${grp.code} သင်ခန်းစာများ ထည့်သွင်းသည်နှင့် အလိုအလျောက် ပေါ်လာပါမည်။</div>`
             : items.map((l, idx) => {
                 const isDone = stats.solvedLessons.has(l.lesson_id);
-                const lessonNum = (gIdx + 1) * 100 + (idx + 1);
+                const modLessonLabel = formatModuleLessonLabel(l.lesson_id, idx);
                 const badge = isDone
                   ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">✓ Completed</span>`
                   : l.access_type === "Free"
@@ -1048,7 +1465,7 @@
                   <div data-open-lesson="${escHtml(l.lesson_id)}" class="lesson-card cursor-pointer flex flex-col justify-between gap-4">
                     <div class="space-y-2">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-medium text-muted">Lesson ${lessonNum}</span>
+                        <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 tracking-wide">${escHtml(modLessonLabel)}</span>
                         ${badge}
                       </div>
                       <h3 class="text-base font-extrabold tracking-tight uppercase leading-snug">${escHtml(l.title_en || l.lesson_id)}</h3>
@@ -1060,12 +1477,42 @@
 
           return `
             <div class="space-y-5">
-              <h2 class="text-2xl font-extrabold text-center tracking-tight">${grp.title}</h2>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div role="button" tabindex="0" data-toggle-learn-grp="${grp.code}"
+                   class="w-full cursor-pointer flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 rounded-xl surface-card hover:border-rose-400/60 transition">
+                <span class="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold tracking-tight">
+                  <span class="text-rose-500 text-base">${isOpen ? "▾" : "▸"}</span>
+                  <span>${grp.title}</span>
+                </span>
+                <div class="flex items-center gap-2">
+                  ${unlockPillHtml}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle text-muted">
+                    ${doneCnt} / ${items.length} Lessons
+                  </span>
+                </div>
+              </div>
+              <div class="${isOpen ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${cardsHtml}
               </div>
             </div>`;
         }).join("");
+
+        container.querySelectorAll("[data-toggle-learn-grp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const code = btn.getAttribute("data-toggle-learn-grp");
+            learnFoldState[code] = !(learnFoldState[code] !== false);
+            renderLearnView();
+          });
+        });
+
+        container.querySelectorAll("[data-level-unlock-btn]").forEach((link) => {
+          link.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (window.openTisEnrollPopup) {
+              e.preventDefault();
+              window.openTisEnrollPopup(link.href);
+            }
+          });
+        });
 
         container.querySelectorAll("[data-open-lesson]").forEach((card) => {
           card.addEventListener("click", () => openItemInReader(card.getAttribute("data-open-lesson"), "lesson"));
@@ -1101,24 +1548,45 @@
               }).join("")}
             </div>`;
         } else {
-          toc.innerHTML = `<p class="text-sm font-extrabold px-2">SQL Tutorial</p>` +
+          toc.innerHTML = `<p class="text-sm font-extrabold px-2 pb-1">SQL Tutorial</p>` +
             LEARN_GROUPS.map((grp) => {
               const items = stats.lessons.filter((l) => l.class_code === grp.code);
+              const doneCnt = items.filter((l) => stats.solvedLessons.has(l.lesson_id)).length;
+              const isOpen = Boolean(tocFoldState[grp.code]);
               return `
-                <div class="space-y-1">
-                  <p class="text-xs font-bold px-2 pt-1">${grp.title}</p>
-                  ${items.length === 0 ? `<p class="px-2 text-[11px] text-muted italic">Coming soon</p>` : items.map((l) => {
-                    const isAct = l.lesson_id === activeLessonId;
-                    const isDone = stats.solvedLessons.has(l.lesson_id);
-                    return `
-                      <button type="button" data-r-lid="${escHtml(l.lesson_id)}"
-                              class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 transition ${isAct ? "toc-item-active" : "text-muted hover:text-slate-900 dark:hover:text-white"}">
-                        <span class="truncate">${escHtml(l.title_en || l.lesson_id)}</span>
-                        <span class="text-[10px] shrink-0">${isDone ? "✓" : (!l.can_access ? "🔒" : "")}</span>
-                      </button>`;
-                  }).join("")}
+                <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                  <button type="button" data-toggle-toc-grp="${grp.code}"
+                          class="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-bold bg-slate-50/80 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+                    <span class="flex items-center gap-1.5 truncate">
+                      <span class="text-rose-500 text-[11px]">${isOpen ? "▾" : "▸"}</span>
+                      <span class="truncate">${grp.title}</span>
+                    </span>
+                    <span class="text-[10px] font-semibold text-muted shrink-0">${doneCnt}/${items.length}</span>
+                  </button>
+                  <div class="${isOpen ? "block" : "hidden"} p-1 space-y-0.5">
+                    ${items.length === 0 ? `<p class="px-2 py-1 text-[11px] text-muted italic">Coming soon</p>` : items.map((l, idx) => {
+                      const isAct = l.lesson_id === activeLessonId;
+                      const isDone = stats.solvedLessons.has(l.lesson_id);
+                      const modShort = formatModuleLessonLabel(l.lesson_id, idx).replace("Module-", "M").replace(" • Lesson-", ".");
+                      return `
+                        <button type="button" data-r-lid="${escHtml(l.lesson_id)}"
+                                title="${escHtml(formatModuleLessonLabel(l.lesson_id, idx) + ' — ' + (l.title_en || l.lesson_id))}"
+                                class="w-full text-left px-2 py-1.5 rounded-lg text-xs flex items-center justify-between gap-1.5 transition ${isAct ? "toc-item-active" : "text-muted hover:text-slate-900 dark:hover:text-white"}">
+                          <span class="truncate"><span class="text-[10px] opacity-70 font-mono mr-1">${escHtml(modShort)}</span>${escHtml(l.title_en || l.lesson_id)}</span>
+                          <span class="text-[10px] shrink-0">${isDone ? "✓" : (!l.can_access ? "🔒" : "")}</span>
+                        </button>`;
+                    }).join("")}
+                  </div>
                 </div>`;
             }).join("");
+
+          toc.querySelectorAll("[data-toggle-toc-grp]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const code = btn.getAttribute("data-toggle-toc-grp");
+              tocFoldState[code] = !tocFoldState[code];
+              renderReaderSidebar();
+            });
+          });
         }
 
         toc.querySelectorAll("[data-r-lid]").forEach((btn) => {
@@ -1136,7 +1604,24 @@
         if (!item) return;
         activeLessonId = lessonId;
         activeReaderKind = kind || (item.kind === "practice" ? "practice" : "lesson");
-        document.getElementById("readerBreadcrumb").textContent = `${item.class_code} • ${item.title_en || item.lesson_id}`;
+        if (activeReaderKind !== "practice" && item.class_code) {
+          LEARN_GROUPS.forEach((g) => { tocFoldState[g.code] = (g.code === item.class_code); });
+        }
+        const breadPrefix = activeReaderKind === "practice"
+          ? (item.company || item.class_code)
+          : formatModuleLessonLabel(item.lesson_id, 0);
+        document.getElementById("readerBreadcrumb").textContent = `${breadPrefix} • ${item.title_en || item.lesson_id}`;
+        try {
+          const nextUrl = new URL(window.location.href);
+          if (activeReaderKind === "practice") {
+            nextUrl.searchParams.set("pq", item.lesson_id);
+            nextUrl.searchParams.delete("lesson");
+          } else {
+            nextUrl.searchParams.set("lesson", item.lesson_id);
+            nextUrl.searchParams.delete("pq");
+          }
+          window.history.replaceState({}, "", nextUrl.toString());
+        } catch (_) {}
         switchView("reader");
         renderReaderSidebar();
 
@@ -1343,6 +1828,130 @@
         } catch (_) {}
       });
 
+      // ---- Practice Question Congratulations & Social Share Modal ----
+      let activeCongratsUrl = "https://arkarpro.github.io/tis/slides/sql_course.html";
+
+      function buildPracticeQuestionUrl(lessonId) {
+        const isProdHttp = window.location.protocol === "https:" || window.location.protocol === "http:";
+        const base = isProdHttp
+          ? `${window.location.origin}${window.location.pathname}`
+          : "https://arkarpro.github.io/tis/slides/sql_course.html";
+        return `${base}?pq=${encodeURIComponent(lessonId)}`;
+      }
+
+      function showPqCongratsToast(msg) {
+        const el = document.getElementById("pqCongratsToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el.__t);
+        el.__t = setTimeout(() => el.classList.add("hidden"), 3500);
+      }
+
+      function closePqCongratsModal() {
+        document.getElementById("pqCongratsModal").classList.add("hidden");
+      }
+
+      function openPqCongratsModal(item, payload) {
+        const qTitle = (item.title_mm && item.title_mm.trim()) || (item.title_en && item.title_en.trim()) || item.lesson_id;
+        const diff = (item.difficulty || "Practice").toUpperCase();
+        const defaultXp = diff === "HARD" ? 100 : (diff === "MEDIUM" ? 75 : 50);
+        const xp = (payload && parseInt(payload.xp, 10)) || defaultXp;
+        const pqUrl = buildPracticeQuestionUrl(item.lesson_id);
+        activeCongratsUrl = pqUrl;
+
+        document.getElementById("pqCongratsDiffBadge").textContent = `${diff} • +${xp} XP`;
+        document.getElementById("pqCongratsMessage").textContent =
+          `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`;
+
+        const linkEl = document.getElementById("pqCongratsLink");
+        linkEl.href = pqUrl;
+        linkEl.textContent = pqUrl;
+
+        const caption = [
+          "Congratulations! 🎉",
+          `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`,
+          "",
+          "Click link on below 👇",
+          pqUrl,
+          "",
+          "🇲🇲 Learn SQL Business Insights with Myanmar — The Insights Solution (TIS)",
+          "#SQL #DataAnalytics #MyanmarTech #TheInsightsSolution"
+        ].join("\n");
+        document.getElementById("pqCongratsCaption").value = caption;
+        document.getElementById("pqCongratsToast").classList.add("hidden");
+
+        // Enable/disable Next Question button
+        const practiceList = catalog.filter((x) => x.kind === "practice");
+        const idx = practiceList.findIndex((x) => x.lesson_id === item.lesson_id);
+        const nextBtn = document.getElementById("pqCongratsNextBtn");
+        const hasNext = idx >= 0 && idx < practiceList.length - 1;
+        nextBtn.classList.toggle("hidden", !hasNext);
+        nextBtn.dataset.nextLid = hasNext ? practiceList[idx + 1].lesson_id : "";
+
+        document.getElementById("pqCongratsModal").classList.remove("hidden");
+      }
+
+      async function copyCongratsCaption() {
+        const text = document.getElementById("pqCongratsCaption").value || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {
+          try {
+            const ta = document.getElementById("pqCongratsCaption");
+            ta.select();
+            document.execCommand("copy");
+            return true;
+          } catch (__) {
+            return false;
+          }
+        }
+      }
+
+      document.getElementById("closePqCongratsBtn").addEventListener("click", closePqCongratsModal);
+      document.getElementById("pqCongratsDoneBtn").addEventListener("click", closePqCongratsModal);
+      document.getElementById("pqCongratsModal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closePqCongratsModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !document.getElementById("pqCongratsModal").classList.contains("hidden")) {
+          closePqCongratsModal();
+        }
+      });
+
+      document.getElementById("pqCongratsCopyBtn").addEventListener("click", async () => {
+        const ok = await copyCongratsCaption();
+        const btn = document.getElementById("pqCongratsCopyBtn");
+        if (ok) {
+          btn.textContent = "✓ Copied Caption & Link!";
+          showPqCongratsToast("Caption နဲ့ Link ကို Copy ကူးပြီးပါပြီ ✓");
+          setTimeout(() => (btn.textContent = "📋 Copy Caption & Link"), 2000);
+        }
+      });
+
+      document.getElementById("pqCongratsLinkedinBtn").addEventListener("click", async () => {
+        const caption = document.getElementById("pqCongratsCaption").value || "";
+        await copyCongratsCaption();
+        const url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
+        window.open(url, "_blank", "noopener,width=680,height=640");
+        showPqCongratsToast("LinkedIn Post ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+      });
+
+      document.getElementById("pqCongratsFacebookBtn").addEventListener("click", async () => {
+        const caption = document.getElementById("pqCongratsCaption").value || "";
+        await copyCongratsCaption();
+        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeCongratsUrl)}&quote=${encodeURIComponent(caption)}`;
+        window.open(url, "_blank", "noopener,width=680,height=640");
+        showPqCongratsToast("Caption ကို Copy ကူးပြီးပါပြီ — Facebook မှာ Paste ချပြီး Share နိုင်ပါတယ် ✓");
+      });
+
+      document.getElementById("pqCongratsNextBtn").addEventListener("click", () => {
+        const nextLid = document.getElementById("pqCongratsNextBtn").dataset.nextLid;
+        closePqCongratsModal();
+        if (nextLid) openItemInReader(nextLid, "practice");
+      });
+
       // ---- Lesson Completion & Feedback Popup (from iframe postMessage) ----
       document.querySelectorAll(".fb-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1423,8 +2032,10 @@
               if (!dashboard.solved_lesson_ids.includes(item.lesson_id)) dashboard.solved_lesson_ids.push(item.lesson_id);
             }
             renderReaderSidebar();
-            // Show portal feedback modal only if slide didn't already submit feedback
-            if (!d.feedback_choice) {
+            if (item.kind === "practice") {
+              openPqCongratsModal(item, d);
+            } else if (!d.feedback_choice) {
+              // Show portal feedback modal for regular Learn SQL lessons only
               document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
               document.getElementById("fbNoteInput").value = "";
               document.getElementById("feedbackModal").classList.remove("hidden");
@@ -1456,8 +2067,17 @@
           }
           catalog = (catRes && catRes.catalog) || [];
           dashboard = dashRes;
+          const urlParams = new URLSearchParams(window.location.search);
+          const deepPq = urlParams.get("pq") || sessionStorage.getItem("tis_pending_pq") || "";
+          const deepLesson = urlParams.get("lesson") || sessionStorage.getItem("tis_pending_lesson") || "";
           if (targetView === "reader" && reopenLessonId) {
             openItemInReader(reopenLessonId, activeReaderKind);
+          } else if (deepPq && catalog.some((x) => x.lesson_id === deepPq)) {
+            try { sessionStorage.removeItem("tis_pending_pq"); } catch (_) {}
+            openItemInReader(deepPq, "practice");
+          } else if (deepLesson && catalog.some((x) => x.lesson_id === deepLesson)) {
+            try { sessionStorage.removeItem("tis_pending_lesson"); } catch (_) {}
+            openItemInReader(deepLesson, "lesson");
           } else {
             switchView(targetView || "profile");
           }
@@ -1471,7 +2091,131 @@
       // Initialize theme (Light Mode Default!)
       const savedTheme = (() => { try { return localStorage.getItem("tis_sql_theme") || "light"; } catch (_) { return "light"; } })();
       applyPortalTheme(savedTheme);
+      try {
+        const initParams = new URLSearchParams(window.location.search);
+        if (initParams.get("pq")) sessionStorage.setItem("tis_pending_pq", initParams.get("pq"));
+        if (initParams.get("lesson")) sessionStorage.setItem("tis_pending_lesson", initParams.get("lesson"));
+      } catch (_) {}
       bootstrapPortal("profile");
+    })();
+  </script>
+
+  <!-- SMART FLOATING SQL LEVEL-UP BUBBLE & POPOVER -->
+  <div id="sqlUpgradeFloat" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-6 z-[60] hidden flex-col items-end gap-2.5">
+    <div id="sqlUpgradePopover" class="hidden w-[290px] sm:w-[310px] rounded-2xl p-3.5 sql-float-popover">
+      <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200/15">
+        <div>
+          <div class="text-xs font-semibold tracking-tight">SQL Web Learning Levels</div>
+          <div class="text-[11px] text-muted">လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ</div>
+        </div>
+        <button type="button" id="sqlPopoverCloseBtn" aria-label="Close SQL levels menu"
+                class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-muted hover:text-rose-400 hover:bg-slate-500/10 transition">✕</button>
+      </div>
+      <div id="sqlUpgradeList" class="space-y-2"></div>
+    </div>
+    <div class="flex items-center gap-1 rounded-full pl-1.5 pr-2 py-1.5 sql-float-pill">
+      <button type="button" id="sqlUpgradeBubbleBtn"
+              class="flex items-center gap-2 pr-1.5 text-left focus:outline-none">
+        <span class="sql-bubble-dot w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+          SQL
+        </span>
+        <span class="leading-tight pr-0.5">
+          <span class="block text-[11px] font-medium">Level Up SQL</span>
+          <span class="block text-[10px] text-sky-600 dark:text-sky-300">From 30,000 MMK</span>
+        </span>
+      </button>
+      <button type="button" id="sqlUpgradeDismissBtn" title="Hide" aria-label="Hide SQL bubble"
+              class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-muted hover:text-rose-400 hover:bg-slate-500/10 transition">✕</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var bubbleBtn = document.getElementById("sqlUpgradeBubbleBtn");
+      var pop = document.getElementById("sqlUpgradePopover");
+      var closePopBtn = document.getElementById("sqlPopoverCloseBtn");
+      var dismissBtn = document.getElementById("sqlUpgradeDismissBtn");
+      var wrap = document.getElementById("sqlUpgradeFloat");
+
+      if (bubbleBtn && pop) {
+        bubbleBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          pop.classList.toggle("hidden");
+        });
+      }
+      if (closePopBtn && pop) {
+        closePopBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          pop.classList.add("hidden");
+        });
+      }
+      if (dismissBtn && wrap) {
+        dismissBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          sessionStorage.setItem("tis_sql_bubble_dismissed", "1");
+          wrap.classList.add("hidden");
+          wrap.classList.remove("flex");
+          if (pop) pop.classList.add("hidden");
+        });
+      }
+      document.addEventListener("click", function (e) {
+        if (pop && !pop.classList.contains("hidden") && wrap && !wrap.contains(e.target)) {
+          pop.classList.add("hidden");
+        }
+      });
+    })();
+  </script>
+
+  <!-- GLOBAL ENROLLMENT POPUP MODAL (Opens enroll.html in-place without leaving page) -->
+  <div id="tisEnrollPopupModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-[#070C17]/80 backdrop-blur-sm p-2 sm:p-4">
+    <iframe id="tisEnrollPopupFrame" title="TIS Course Enrollment Form" src=""
+            class="w-full h-full max-w-2xl max-h-[94vh] rounded-2xl border-0 bg-transparent"></iframe>
+  </div>
+  <script>
+    (function () {
+      function openEnrollPopup(url) {
+        var modal = document.getElementById("tisEnrollPopupModal");
+        var frame = document.getElementById("tisEnrollPopupFrame");
+        if (!modal || !frame) return false;
+        frame.src = url;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+        return true;
+      }
+      function closeEnrollPopup() {
+        var modal = document.getElementById("tisEnrollPopupModal");
+        var frame = document.getElementById("tisEnrollPopupFrame");
+        if (!modal || modal.classList.contains("hidden")) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (frame) frame.src = "about:blank";
+        document.body.style.overflow = "";
+      }
+      window.openTisEnrollPopup = openEnrollPopup;
+      window.closeTisEnrollPopup = closeEnrollPopup;
+
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest("a[href]");
+        if (!link) return;
+        var href = link.getAttribute("href") || "";
+        if (href.indexOf("enroll.html") === -1) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openEnrollPopup(link.href);
+      });
+
+      var modalEl = document.getElementById("tisEnrollPopupModal");
+      if (modalEl) {
+        modalEl.addEventListener("click", function (e) {
+          if (e.target === modalEl) closeEnrollPopup();
+        });
+      }
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "TIS_CLOSE_ENROLL_MODAL") closeEnrollPopup();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeEnrollPopup();
+      });
     })();
   </script>
 </body>
