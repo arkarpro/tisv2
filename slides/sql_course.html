@@ -334,9 +334,9 @@
     <section id="viewLoginGate" class="hidden max-w-md mx-auto px-4 py-16">
       <div class="surface-card rounded-2xl p-7 sm:p-8 text-center space-y-4 shadow-sm">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl">🔐</div>
-        <h1 class="text-lg font-bold">TIS SQL Learning Zone သို့ ဝင်ရောက်ပါ</h1>
+        <h1 class="text-lg font-bold" data-i18n="loginTitle">TIS SQL Learning Zone သို့ ဝင်ရောက်ပါ</h1>
         <p class="text-xs sm:text-sm text-muted leading-relaxed">
-          သင့် Profile, Learning Progress, Practice Business Questions နှင့် Monthly Activity များကို စနစ်တကျ မှတ်တမ်းတင်ထားနိုင်ရန် Google Account ဖြင့် အရင် Login ဝင်ပေးပါ။
+          <span data-i18n="loginDesc">သင့် Profile, Learning Progress, Practice Business Questions နှင့် Monthly Activity များကို စနစ်တကျ မှတ်တမ်းတင်ထားနိုင်ရန် Google Account ဖြင့် အရင် Login ဝင်ပေးပါ။</span>
         </p>
         <div id="gateGoogleBtn" class="flex justify-center pt-2"></div>
         <p id="gateStatusMsg" class="text-xs text-muted"></p>
@@ -346,7 +346,7 @@
     <!-- LOADING OVERLAY -->
     <section id="viewLoading" class="max-w-md mx-auto px-4 py-20 text-center space-y-3">
       <div class="w-8 h-8 mx-auto border-2 border-slate-300 border-t-rose-500 rounded-full animate-spin"></div>
-      <p class="text-xs text-muted">TIS SQL Learning Zone ကို ဖွင့်နေပါသည်...</p>
+      <p class="text-xs text-muted" data-i18n="loadingPortal">TIS SQL Learning Zone ကို ဖွင့်နေပါသည်...</p>
     </section>
 
     <!-- ================================================================= -->
@@ -360,7 +360,7 @@
             Free Workshop
           </span>
           <span class="text-xs sm:text-[13px] font-medium truncate group-hover:text-sky-500 dark:group-hover:text-sky-400 transition">
-            Fabric, SQL &amp; Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ
+            <span data-i18n="workshopBannerText">Fabric, SQL &amp; Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ</span>
           </span>
           <span class="shrink-0 text-xs font-bold text-sky-600 dark:text-sky-400">
             Vote Now →
@@ -395,7 +395,7 @@
           </div>
           <!-- Inline Edit Form (hidden by default) -->
           <div id="editProfileForm" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
-            <input id="editProfileInput" type="text" maxlength="60" placeholder="သင့်အမည် ထည့်ပါ..."
+            <input id="editProfileInput" type="text" maxlength="60" data-i18n-placeholder="editNamePlaceholder" placeholder="သင့်အမည် ထည့်ပါ..."
                    class="w-full px-3 py-1.5 rounded-lg text-xs surface-subtle focus:outline-none focus:ring-2 focus:ring-rose-400" />
             <div class="flex justify-end gap-2">
               <button id="cancelEditProfileBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs text-muted hover:opacity-80">Cancel</button>
@@ -509,7 +509,7 @@
         <!-- Panel B: Privacy-Safe Learner Leaderboard (Name Only + Rank & XP) -->
         <div id="leaderboardPanel" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span id="lbMyRankSummary" class="text-muted font-medium">Top SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်</span>
+            <span id="lbMyRankSummary" class="text-muted font-medium" data-i18n="lbDefaultSummary">Top SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်</span>
             <button id="refreshLeaderboardBtn" type="button"
                     class="px-2.5 py-1 rounded-lg surface-subtle hover:opacity-80 text-[11px] font-semibold text-sky-600 dark:text-sky-400 transition">
               ↻ Refresh
@@ -534,7 +534,7 @@
       <!-- Detailed Learning & Solved History Card -->
       <div class="surface-card rounded-2xl p-6 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold">📋 Learning &amp; Solved History (အသေးစိတ် မှတ်တမ်း)</h2>
+          <h2 class="text-sm font-bold" data-i18n="historyHeading">📋 Learning &amp; Solved History (အသေးစိတ် မှတ်တမ်း)</h2>
           <span id="historyCountBadge" class="text-[11px] text-muted font-medium">0 records</span>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -560,7 +560,7 @@
           <div>
             <h2 class="text-lg font-bold">Share & Refer Friends to Unlock Business Questions 🎁</h2>
             <p class="text-xs sm:text-sm text-muted mt-1">
-              သင့် SQL Progress ကို LinkedIn / Facebook မှာ Share လုပ်ခြင်း (သို့) သူငယ်ချင်းထံ Link ပေးပို့ခြင်းဖြင့် Locked Business Question များကို အခမဲ့ Unlock လုပ်နိုင်ပါသည်။
+              <span data-i18n="shareUnlockDesc">သင့် SQL Progress ကို LinkedIn / Facebook မှာ Share လုပ်ခြင်း (သို့) သူငယ်ချင်းထံ Link ပေးပို့ခြင်းဖြင့် Locked Business Question များကို အခမဲ့ Unlock လုပ်နိုင်ပါသည်။</span>
             </p>
           </div>
           <span id="shareUnlockCounter" class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
@@ -605,7 +605,7 @@
           <div>
             <h1 class="text-2xl font-extrabold tracking-tight">SQL Business Practice Questions</h1>
             <p class="text-xs sm:text-sm text-muted mt-1">
-              လုပ်ငန်းခွင်သုံး တကယ့် SQL Business ပုစ္ဆာများကို လက်တွေ့ Query ရေးပြီး ဖြေရှင်းလေ့ကျင့်ပါ။
+              <span data-i18n="practiceSubtitle">လုပ်ငန်းခွင်သုံး တကယ့် SQL Business ပုစ္ဆာများကို လက်တွေ့ Query ရေးပြီး ဖြေရှင်းလေ့ကျင့်ပါ။</span>
             </p>
           </div>
 
@@ -719,7 +719,7 @@
             SQL Tutorial for Business &amp; Data Analysts
           </h1>
           <p class="text-sm sm:text-base text-muted leading-relaxed">
-            Basic SQL မှ Advanced SQL အထိ လက်တွေ့ Query ရေးပြီး အဆင့်ဆင့် လေ့လာနိုင်ပါသည်။ Coding အတွေ့အကြုံ မရှိသေးသူများလည်း စတင်နိုင်ပါသည်။
+            <span data-i18n="learnSubtitle">Basic SQL မှ Advanced SQL အထိ လက်တွေ့ Query ရေးပြီး အဆင့်ဆင့် လေ့လာနိုင်ပါသည်။ Coding အတွေ့အကြုံ မရှိသေးသူများလည်း စတင်နိုင်ပါသည်။</span>
           </p>
           <div class="pt-1">
             <button id="learnGetStartedBtn" type="button"
@@ -904,7 +904,7 @@
     <div class="surface-card rounded-2xl w-full p-4 sm:p-5 space-y-3 shadow-2xl border-2 border-rose-500/35">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <h3 class="text-sm font-bold leading-snug">🎉 သင်ခန်းစာ ပြီးဆုံးပါပြီ — Feedback ပေးခဲ့ပါဦး</h3>
+          <h3 class="text-sm font-bold leading-snug" data-i18n="fbTitle">💬 သင်ခန်းစာအတွက် Feedback ပေးပို့ရန်</h3>
           <p id="fbLessonLabel" class="text-xs text-muted truncate mt-0.5"></p>
         </div>
         <button id="closeFbBtn" type="button" aria-label="Close feedback" class="shrink-0 w-7 h-7 rounded-lg surface-subtle text-muted hover:text-rose-500 text-xs flex items-center justify-center">✕</button>
@@ -914,10 +914,10 @@
         <button type="button" data-fb="Not Sure" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">🤔 Not Sure</button>
         <button type="button" data-fb="Ask" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">💬 Ask</button>
       </div>
-      <textarea id="fbNoteInput" rows="2" placeholder="မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)..."
+      <textarea id="fbNoteInput" rows="2" data-i18n-placeholder="fbPlaceholder" placeholder="မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)..."
                 class="w-full rounded-lg surface-subtle px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] text-muted">Submit (သို့) Close နှိပ်လျှင် Congratulations Box ပေါ်လာပါမည်</span>
+        <span class="text-[11px] text-muted" data-i18n="fbFooterNote">သင့်အကြံပြုချက်များကို TIS Team ထံ တိုက်ရိုက်ပေးပို့ပါမည်</span>
         <div class="flex items-center gap-2 shrink-0">
           <button id="skipFbBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-muted hover:text-rose-500">Skip</button>
           <button id="submitFbBtn" type="button" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Submit</button>
@@ -1385,7 +1385,7 @@
           callback: async (resp) => {
             if (resp && resp.credential) {
               localStorage.setItem("tis_google_token", resp.credential);
-              document.getElementById("gateStatusMsg").textContent = "အတည်ပြုနေပါသည်...";
+              document.getElementById("gateStatusMsg").textContent = portalLang === "en" ? "Verifying account..." : "အတည်ပြုနေပါသည်...";
               await bootstrapPortal();
             }
           }
@@ -1535,7 +1535,7 @@
         const hBody = document.getElementById("profileHistoryBody");
         if (hBody) {
           if (hist.length === 0) {
-            hBody.innerHTML = `<tr><td colspan="6" class="py-6 px-3 text-center text-xs text-muted">သင်ခန်းစာ (သို့) Business Question တစ်ခုခု စတင်လေ့လာပြီးသည်နှင့် အသေးစိတ်မှတ်တမ်း ဤနေရာတွင် ပေါ်လာပါမည်။</td></tr>`;
+            hBody.innerHTML = `<tr><td colspan="6" class="py-6 px-3 text-center text-xs text-muted">${portalLang === "en" ? "Start any SQL lesson or business question and your activity history will appear here." : "သင်ခန်းစာ (သို့) Business Question တစ်ခုခု စတင်လေ့လာပြီးသည်နှင့် အသေးစိတ်မှတ်တမ်း ဤနေရာတွင် ပေါ်လာပါမည်။"}</td></tr>`;
           } else {
             hBody.innerHTML = hist.map((h) => {
               const matched = catalog.find((c) => c.lesson_id === h.lesson_id);
@@ -1616,7 +1616,7 @@
         if (leaderboardLoading) return;
         leaderboardLoading = true;
         podiumEl.innerHTML = "";
-        tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard ကို ဖတ်နေပါသည်...</td></tr>`;
+        tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">${portalLang === "en" ? "Loading Leaderboard..." : "Leaderboard ကို ဖတ်နေပါသည်..."}</td></tr>`;
 
         try {
           const token = localStorage.getItem("tis_google_token") || "";
@@ -1635,11 +1635,11 @@
             }] : [];
             renderLeaderboardUi({ list: fallbackList, me: null });
             if (summaryEl) {
-              summaryEl.textContent = "Live Leaderboard endpoint ချိတ်ဆက်ပြီးသည်နှင့် Top 20 Ranking နှင့် သင့်အဆင့် ပေါ်လာပါမည်";
+              summaryEl.textContent = portalLang === "en" ? "Top 20 Rankings and your rank will appear once the live Leaderboard is connected." : "Live Leaderboard endpoint ချိတ်ဆက်ပြီးသည်နှင့် Top 20 Ranking နှင့် သင့်အဆင့် ပေါ်လာပါမည်";
             }
           }
         } catch (_) {
-          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard data ခေတ္တဖတ်၍မရပါ — Refresh ပြန်နှိပ်ကြည့်ပါ။</td></tr>`;
+          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">${portalLang === "en" ? "Unable to load Leaderboard right now — please tap Refresh." : "Leaderboard data ခေတ္တဖတ်၍မရပါ — Refresh ပြန်နှိပ်ကြည့်ပါ။"}</td></tr>`;
         } finally {
           leaderboardLoading = false;
         }
@@ -1656,7 +1656,7 @@
         const cleanRows = rawList.slice().sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
         if (!cleanRows.length) {
           podiumEl.innerHTML = "";
-          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard မှတ်တမ်း မရှိသေးပါ။</td></tr>`;
+          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">${portalLang === "en" ? "No leaderboard entries yet." : "Leaderboard မှတ်တမ်း မရှိသေးပါ။"}</td></tr>`;
           return;
         }
 
@@ -1670,9 +1670,9 @@
         if (summaryEl) {
           if (myRecord && myRecord.rank > 0) {
             const topNote = myRecord.rank <= 10 ? "🔥 Top 10" : (myRecord.rank <= 20 ? "⭐ Top 20" : "Keep going!");
-            summaryEl.innerHTML = `သင့်လက်ရှိအဆင့်: <strong class="text-rose-500">Rank #${myRecord.rank}</strong> (<strong class="text-amber-600 dark:text-amber-400">${myRecord.xp.toLocaleString()} XP</strong>) • ${topNote}`;
+            summaryEl.innerHTML = portalLang === "en" ? `Your Current Rank: <strong class="text-rose-500">Rank #${myRecord.rank}</strong> (<strong class="text-amber-600 dark:text-amber-400">${myRecord.xp.toLocaleString()} XP</strong>) • ${topNote}` : `သင့်လက်ရှိအဆင့်: <strong class="text-rose-500">Rank #${myRecord.rank}</strong> (<strong class="text-amber-600 dark:text-amber-400">${myRecord.xp.toLocaleString()} XP</strong>) • ${topNote}`;
           } else {
-            summaryEl.textContent = "Top 20 SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်";
+            summaryEl.textContent = portalLang === "en" ? "Top 20 SQL Learners • Showing Name, Rank & XP only" : "Top 20 SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်";
           }
         }
 
@@ -1803,8 +1803,8 @@
             <tr>
               <td colspan="5" class="py-10 px-4 text-center text-xs text-muted">
                 ${practices.length === 0
-                  ? "Slide_Catalog တွင် Class = SQL_PQ_WEB ပုစ္ဆာများ ထည့်သွင်းလိုက်သည်နှင့် ဤဇယားတွင် အလိုအလျောက် ပေါ်လာပါမည်။"
-                  : "ရွေးချယ်ထားသော Filter နှင့် ကိုက်ညီသည့် ပုစ္ဆာမတွေ့ပါ။"}
+                  ? (portalLang === "en" ? "Questions will appear here once added to Slide_Catalog (Class = SQL_PQ_WEB)." : "Slide_Catalog တွင် Class = SQL_PQ_WEB ပုစ္ဆာများ ထည့်သွင်းလိုက်သည်နှင့် ဤဇယားတွင် အလိုအလျောက် ပေါ်လာပါမည်။")
+                  : (portalLang === "en" ? "No business questions match the selected filter." : "ရွေးချယ်ထားသော Filter နှင့် ကိုက်ညီသည့် ပုစ္ဆာမတွေ့ပါ။")}
               </td>
             </tr>`;
         } else {
@@ -1927,7 +1927,7 @@
                         ${badge}
                       </div>
                       <h3 class="text-base font-extrabold tracking-tight uppercase leading-snug">${escHtml(l.title_en || l.lesson_id)}</h3>
-                      <p class="text-xs text-muted leading-relaxed line-clamp-2">${escHtml(l.title_mm || "Interactive SQL lesson with live exercises.")}</p>
+                      <p class="text-xs text-muted leading-relaxed line-clamp-2">${escHtml(portalLang === "en" ? (l.tags ? String(l.tags).replace(/,/g, " • ") : "Interactive hands-on SQL lesson with live exercises.") : (l.title_mm || "Interactive SQL lesson with live exercises."))}</p>
                     </div>
                     <div class="text-xs font-semibold text-rose-500">Start Now →</div>
                   </div>`;
@@ -2096,8 +2096,7 @@
               <div class="text-4xl">🔒</div>
               <h3 class="text-base font-bold">${escHtml(item.title_en || item.lesson_id)}</h3>
               <p class="text-xs text-muted leading-relaxed">
-                ဤသင်ခန်းစာသည် <strong>${escHtml(item.class_code)} (Paid)</strong> အတွက် ဖြစ်ပါသည်။
-                ${canShareUnlock ? "LinkedIn / Facebook တွင် Share လုပ်၍ အခမဲ့ Unlock လုပ်နိုင်သလို Premium ဖြင့်လည်း အားလုံးဖွင့်နိုင်ပါသည်။" : "Premium ဝယ်ယူပြီး အားလုံးလေ့လာနိုင်ပါသည်။"}
+                ${portalLang === "en" ? `This lesson is part of <strong>${escHtml(item.class_code)} (Premium)</strong>. ${canShareUnlock ? "Share on LinkedIn/Facebook to unlock for free, or upgrade to Premium for full access." : "Upgrade to Premium to unlock all lessons and questions."}` : `ဤသင်ခန်းစာသည် <strong>${escHtml(item.class_code)} (Paid)</strong> အတွက် ဖြစ်ပါသည်။ ${canShareUnlock ? "LinkedIn / Facebook တွင် Share လုပ်၍ အခမဲ့ Unlock လုပ်နိုင်သလို Premium ဖြင့်လည်း အားလုံးဖွင့်နိုင်ပါသည်။" : "Premium ဝယ်ယူပြီး အားလုံးလေ့လာနိုင်ပါသည်။"}`}
               </p>
               <div class="flex flex-col gap-2.5 pt-1">
                 ${canShareUnlock ? `
@@ -2107,7 +2106,7 @@
                   </button>` : ""}
                 <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener noreferrer"
                    class="w-full py-2.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold inline-block">
-                  Premium — သင်တန်းအပ်နှံရန် →
+                  ${portalLang === "en" ? "Upgrade to Premium →" : "Premium — သင်တန်းအပ်နှံရန် →"}
                 </a>
               </div>
             </div>`;
@@ -2379,7 +2378,7 @@
       }
 
       function openPqCongratsModal(item, payload) {
-        const qTitle = (item.title_mm && item.title_mm.trim()) || (item.title_en && item.title_en.trim()) || item.lesson_id;
+        const qTitle = portalLang === "en" ? ((item.title_en && item.title_en.trim()) || item.lesson_id) : ((item.title_mm && item.title_mm.trim()) || (item.title_en && item.title_en.trim()) || item.lesson_id);
         const diff = (item.difficulty || "Practice").toUpperCase();
         const defaultXp = diff === "HARD" ? 100 : (diff === "MEDIUM" ? 75 : 50);
         const xp = (payload && parseInt(payload.xp, 10)) || defaultXp;
@@ -2664,7 +2663,21 @@
           menuPremium: "Premium / သင်တန်းအပ်ရန်",
           menuMainSite: "TIS Main Site သို့ပြန်ရန်",
           menuQuickJump: "သင်ခန်းစာ အမြန်ရွေးရန်",
-          feedbackBtn: "Feedback"
+          feedbackBtn: "Feedback",
+          loginTitle: "TIS SQL Learning Zone သို့ ဝင်ရောက်ပါ",
+          loginDesc: "သင့် Profile, Learning Progress, Practice Business Questions နှင့် Monthly Activity များကို စနစ်တကျ မှတ်တမ်းတင်ထားနိုင်ရန် Google Account ဖြင့် အရင် Login ဝင်ပေးပါ။",
+          loadingPortal: "TIS SQL Learning Zone ကို ဖွင့်နေပါသည်...",
+          workshopBannerText: "Fabric, SQL & Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ",
+          editNamePlaceholder: "သင့်အမည် ထည့်ပါ...",
+          lbDefaultSummary: "Top SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်",
+          historyHeading: "📋 Learning & Solved History (အသေးစိတ် မှတ်တမ်း)",
+          shareUnlockDesc: "သင့် SQL Progress ကို LinkedIn / Facebook မှာ Share လုပ်ခြင်း (သို့) သူငယ်ချင်းထံ Link ပေးပို့ခြင်းဖြင့် Locked Business Question များကို အခမဲ့ Unlock လုပ်နိုင်ပါသည်။",
+          practiceSubtitle: "လုပ်ငန်းခွင်သုံး တကယ့် SQL Business ပုစ္ဆာများကို လက်တွေ့ Query ရေးပြီး ဖြေရှင်းလေ့ကျင့်ပါ။",
+          learnSubtitle: "Basic SQL မှ Advanced SQL အထိ လက်တွေ့ Query ရေးပြီး အဆင့်ဆင့် လေ့လာနိုင်ပါသည်။ Coding အတွေ့အကြုံ မရှိသေးသူများလည်း စတင်နိုင်ပါသည်။",
+          fbTitle: "💬 သင်ခန်းစာအတွက် Feedback ပေးပို့ရန်",
+          fbPlaceholder: "မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)...",
+          fbFooterNote: "သင့်အကြံပြုချက်များကို TIS Team ထံ တိုက်ရိုက်ပေးပို့ပါမည်",
+          upgradeSub: "လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ"
         },
         en: {
           navPracticeShort: "Practice",
@@ -2677,7 +2690,21 @@
           menuPremium: "Premium / Enroll",
           menuMainSite: "Back to TIS Main Site",
           menuQuickJump: "Quick Lesson Jump",
-          feedbackBtn: "Feedback"
+          feedbackBtn: "Feedback",
+          loginTitle: "Sign in to TIS SQL Learning Zone",
+          loginDesc: "Sign in with your Google Account to save your profile, learning progress, practice business questions, and daily activity.",
+          loadingPortal: "Loading TIS SQL Learning Zone...",
+          workshopBannerText: "Fabric, SQL & Power BI (Dec 26–27) — View the agenda and vote early",
+          editNamePlaceholder: "Enter your display name...",
+          lbDefaultSummary: "Top SQL Learners • Showing Name, Rank & XP only",
+          historyHeading: "📋 Learning & Solved History",
+          shareUnlockDesc: "Share your SQL progress on LinkedIn or Facebook (or invite a friend) to unlock premium Business Questions for free.",
+          practiceSubtitle: "Practice real-world SQL business questions by writing and running live queries.",
+          learnSubtitle: "Master SQL step by step from Basic to Advanced with live interactive queries — beginner-friendly, no coding background required.",
+          fbTitle: "💬 Share Your Feedback",
+          fbPlaceholder: "Questions or suggestions? Share them here (Optional)...",
+          fbFooterNote: "Your feedback is sent directly to the TIS Team",
+          upgradeSub: "Choose your SQL level to enroll"
         }
       };
 
@@ -2703,7 +2730,21 @@
           const key = el.getAttribute("data-i18n");
           if (dict[key]) el.textContent = dict[key];
         });
-        if (broadcastToIframe) syncIframeLang();
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (dict[key]) el.setAttribute("placeholder", dict[key]);
+        });
+        if (broadcastToIframe) {
+          syncIframeLang();
+          try {
+            if (currentView === "learn") renderLearnView();
+            else if (currentView === "practice") renderPracticeView();
+            else if (currentView === "profile") {
+              renderProfileView();
+              if (typeof leaderboardData !== "undefined" && leaderboardData) renderLeaderboardView();
+            }
+          } catch (_) {}
+        }
       }
 
       document.querySelectorAll("[data-portal-lang]").forEach((btn) => {
@@ -2961,7 +3002,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200/15">
         <div>
           <div class="text-xs font-semibold tracking-tight">SQL Web Learning Levels</div>
-          <div class="text-[11px] text-muted">လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ</div>
+          <div class="text-[11px] text-muted" data-i18n="upgradeSub">လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ</div>
         </div>
         <button type="button" id="sqlPopoverCloseBtn" aria-label="Close SQL levels menu"
                 class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-muted hover:text-rose-400 hover:bg-slate-500/10 transition">✕</button>
