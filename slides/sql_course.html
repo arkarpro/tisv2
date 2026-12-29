@@ -202,29 +202,42 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION BAR (Clean Responsive Header — Mobile & Desktop) -->
+  <!-- TOP NAVIGATION BAR (Mobile-Standard Hamburger + MM/EN + Clean Desktop) -->
   <header class="sticky top-0 z-40 surface-card border-x-0 border-t-0">
     <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
-      <!-- Left: Brand + Primary Nav (Always Visible, Zero Scrollbar) -->
-      <div class="flex items-center gap-2 sm:gap-5 min-w-0">
+      <!-- Left: Mobile Hamburger + Brand + Primary Nav -->
+      <div class="flex items-center gap-1.5 sm:gap-5 min-w-0">
+        <button id="mobileMenuBtn" type="button" aria-label="Open Menu" title="Menu"
+                class="md:hidden w-9 h-9 rounded-lg surface-subtle flex items-center justify-center text-base font-bold hover:opacity-80 transition shrink-0">
+          ☰
+        </button>
         <a href="../index.html#course_sql" title="Back to TIS Main Site"
            class="flex items-center gap-1.5 sm:gap-2 shrink-0 group">
           <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center shadow-sm">TIS</span>
           <span class="font-bold text-xs sm:text-base tracking-tight whitespace-nowrap"><span class="hidden sm:inline">TIS </span>SQL Lab</span>
         </a>
-        <nav class="flex items-center gap-0.5 sm:gap-2 text-[11px] sm:text-sm">
-          <button type="button" data-view="practice" class="nav-tab !px-2 sm:!px-2.5 whitespace-nowrap">
-            <span class="sm:hidden">Practice</span>
-            <span class="hidden sm:inline">Practice Business Questions</span>
+        <nav class="hidden sm:flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+          <button type="button" data-view="practice" class="nav-tab !px-2.5 whitespace-nowrap">
+            <span class="md:hidden" data-i18n="navPracticeShort">Practice</span>
+            <span class="hidden md:inline" data-i18n="navPracticeFull">Practice Business Questions</span>
           </button>
-          <button type="button" data-view="learn" class="nav-tab !px-2 sm:!px-2.5 whitespace-nowrap">Learn SQL</button>
+          <button type="button" data-view="learn" class="nav-tab !px-2.5 whitespace-nowrap" data-i18n="navLearn">Learn SQL</button>
         </nav>
       </div>
 
-      <!-- Right: Theme + Profile Avatar + Share (Desktop) + Premium -->
+      <!-- Right: MM/EN Toggle + Theme + Profile Avatar + Share (Desktop) + Premium -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Global Bilingual MM / EN Toggle -->
+        <div role="group" aria-label="Language"
+             class="inline-flex items-center p-0.5 rounded-full surface-subtle border border-slate-200 dark:border-slate-700 shrink-0">
+          <button type="button" data-portal-lang="mm"
+                  class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition">MM</button>
+          <button type="button" data-portal-lang="en"
+                  class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition">EN</button>
+        </div>
+
         <button id="themeToggleBtn" type="button" title="Light / Dark Mode"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition shrink-0">
+                class="w-8 h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition shrink-0">
           🌙
         </button>
 
@@ -235,18 +248,84 @@
         </button>
 
         <button id="navShareBtn" type="button" title="Share Progress"
-                class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
           <span>↗</span>
-          <span>Share</span>
+          <span data-i18n="navShare">Share</span>
         </button>
 
         <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener noreferrer"
-           class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap shrink-0">
+           class="hidden sm:inline-block px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap shrink-0">
           Premium
         </a>
       </div>
     </div>
   </header>
+
+  <!-- MOBILE SLIDE-OVER MENU & CURRICULUM DRAWER -->
+  <div id="mobileMenuOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm">
+    <aside class="fixed top-0 left-0 h-full w-[86%] max-w-xs surface-card border-y-0 border-l-0 shadow-2xl flex flex-col">
+      <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-[11px] flex items-center justify-center">TIS</span>
+          <span class="font-bold text-sm tracking-tight">TIS SQL Lab</span>
+        </div>
+        <button id="mobileMenuCloseBtn" type="button" aria-label="Close Menu"
+                class="w-8 h-8 rounded-lg surface-subtle flex items-center justify-center text-sm font-bold hover:text-rose-500">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-4">
+        <!-- Quick Controls -->
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl surface-subtle">
+          <span class="text-xs font-semibold text-muted" data-i18n="menuLanguage">Language</span>
+          <div class="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <button type="button" data-portal-lang="mm" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold transition">MM</button>
+            <button type="button" data-portal-lang="en" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold transition">EN</button>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <div class="space-y-1">
+          <button type="button" data-mobile-nav="learn"
+                  class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition">
+            <span>📚</span><span data-i18n="navLearn">Learn SQL</span>
+          </button>
+          <button type="button" data-mobile-nav="practice"
+                  class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition">
+            <span>💼</span><span data-i18n="navPracticeFull">Practice Business Questions</span>
+          </button>
+          <button type="button" data-mobile-nav="profile"
+                  class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition">
+            <span>🏆</span><span data-i18n="menuProfileLb">Profile &amp; Leaderboard</span>
+          </button>
+          <button type="button" id="mobileMenuShareBtn"
+                  class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition">
+            <span>↗</span><span data-i18n="menuShareProgress">Share Progress</span>
+          </button>
+          <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener noreferrer"
+             class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 flex items-center gap-2.5 transition">
+            <span>✨</span><span data-i18n="menuPremium">Premium / Enroll</span>
+          </a>
+          <a href="../index.html#course_sql"
+             class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-muted hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 transition">
+            <span>🏠</span><span data-i18n="menuMainSite">Back to TIS Main Site</span>
+          </a>
+        </div>
+
+        <!-- Quick Curriculum Jump (Modules / Lessons) -->
+        <div id="mobileDrawerCurriculumWrap" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-muted px-1" data-i18n="menuQuickJump">Quick Lesson Jump</div>
+          <div id="mobileDrawerCurriculumList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SUBTLE FLOATING SIDE FEEDBACK ICON (User-Initiated Only, Never Auto-Pops) -->
+  <button id="floatingFeedbackBtn" type="button" title="Send Feedback" aria-label="Send Feedback"
+          class="hidden fixed right-2.5 sm:right-4 bottom-20 sm:bottom-24 z-40 inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full surface-card border border-slate-200 dark:border-slate-700 shadow-lg hover:border-rose-400 hover:text-rose-500 text-xs font-semibold transition">
+    <span class="text-sm leading-none">💬</span>
+    <span class="hidden sm:inline" data-i18n="feedbackBtn">Feedback</span>
+  </button>
 
   <!-- MAIN CONTAINER -->
   <main class="flex-1 w-full">
@@ -374,39 +453,80 @@
         </div>
       </div>
 
-      <!-- GitHub-Style Compact Activity Heatmap Card -->
-      <div class="surface-card rounded-2xl px-5 py-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities in the last year</h2>
-          <span id="heatmapMonthBadge" class="text-[11px] font-medium text-muted"></span>
+      <!-- GitHub-Style Compact Activity Heatmap & Privacy-Safe Leaderboard Card -->
+      <div class="surface-card rounded-2xl px-5 py-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <h2 id="heatmapHeading" class="text-sm font-bold">0 activities in the last year</h2>
+            <span id="heatmapMonthBadge" class="text-[11px] font-medium text-muted"></span>
+          </div>
+          <!-- Switch to Leaderboard Toggle -->
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl surface-subtle shrink-0" role="group" aria-label="Switch between Daily Activity and Leaderboard">
+            <button id="switchDailyActBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white shadow-sm transition">
+              📅 Daily Activity
+            </button>
+            <button id="switchLeaderboardBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted hover:text-amber-500 transition inline-flex items-center gap-1">
+              <span>🏆</span><span>Leaderboard</span>
+            </button>
+          </div>
         </div>
-        <div class="overflow-x-auto pb-1">
-          <div class="gh-heatmap-wrap">
-            <div id="ghMonthsRow" class="gh-months-row"></div>
-            <div class="gh-body-row">
-              <div class="gh-days-col">
-                <span></span>
-                <span>Mon</span>
-                <span></span>
-                <span>Wed</span>
-                <span></span>
-                <span>Fri</span>
-                <span></span>
+
+        <!-- Panel A: Daily Activity Heatmap -->
+        <div id="dailyActivityPanel" class="space-y-2.5">
+          <div class="overflow-x-auto pb-1">
+            <div class="gh-heatmap-wrap">
+              <div id="ghMonthsRow" class="gh-months-row"></div>
+              <div class="gh-body-row">
+                <div class="gh-days-col">
+                  <span></span>
+                  <span>Mon</span>
+                  <span></span>
+                  <span>Wed</span>
+                  <span></span>
+                  <span>Fri</span>
+                  <span></span>
+                </div>
+                <div id="monthHeatmapGrid" class="gh-grid"></div>
               </div>
-              <div id="monthHeatmapGrid" class="gh-grid"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-muted">
+            <span id="heatmapActiveDaysNote">SQL Learning Activity • Past 52 Weeks</span>
+            <div class="flex items-center gap-1">
+              <span class="mr-0.5">Less</span>
+              <span class="gh-cell gh-0 inline-block"></span>
+              <span class="gh-cell gh-1 inline-block"></span>
+              <span class="gh-cell gh-2 inline-block"></span>
+              <span class="gh-cell gh-3 inline-block"></span>
+              <span class="gh-cell gh-4 inline-block"></span>
+              <span class="ml-0.5">More</span>
             </div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-muted">
-          <span id="heatmapActiveDaysNote">SQL Learning Activity • Past 52 Weeks</span>
-          <div class="flex items-center gap-1">
-            <span class="mr-0.5">Less</span>
-            <span class="gh-cell gh-0 inline-block"></span>
-            <span class="gh-cell gh-1 inline-block"></span>
-            <span class="gh-cell gh-2 inline-block"></span>
-            <span class="gh-cell gh-3 inline-block"></span>
-            <span class="gh-cell gh-4 inline-block"></span>
-            <span class="ml-0.5">More</span>
+
+        <!-- Panel B: Privacy-Safe Learner Leaderboard (Name Only + Rank & XP) -->
+        <div id="leaderboardPanel" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span id="lbMyRankSummary" class="text-muted font-medium">Top SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်</span>
+            <button id="refreshLeaderboardBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg surface-subtle hover:opacity-80 text-[11px] font-semibold text-sky-600 dark:text-sky-400 transition">
+              ↻ Refresh
+            </button>
+          </div>
+          <div id="lbPodiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-[11px] text-muted uppercase">
+                  <th class="py-2 px-3 w-16 font-semibold">Rank</th>
+                  <th class="py-2 px-3 font-semibold">Learner</th>
+                  <th class="py-2 px-3 text-right font-semibold">XP</th>
+                </tr>
+              </thead>
+              <tbody id="lbTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -779,24 +899,29 @@
     </div>
   </div>
 
-  <!-- END-OF-LESSON FEEDBACK MODAL -->
-  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold">🎉 သင်ခန်းစာ ပြီးဆုံးပါပြီ — Feedback ပေးခဲ့ပါဦး</h3>
-        <button id="closeFbBtn" type="button" class="text-muted hover:text-rose-500 text-xs">✕</button>
+  <!-- END-OF-LESSON FEEDBACK BAR (BOTTOM FLOATING DRAWER) -->
+  <div id="feedbackModal" class="hidden fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.25rem)] max-w-lg pointer-events-auto">
+    <div class="surface-card rounded-2xl w-full p-4 sm:p-5 space-y-3 shadow-2xl border-2 border-rose-500/35">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold leading-snug">🎉 သင်ခန်းစာ ပြီးဆုံးပါပြီ — Feedback ပေးခဲ့ပါဦး</h3>
+          <p id="fbLessonLabel" class="text-xs text-muted truncate mt-0.5"></p>
+        </div>
+        <button id="closeFbBtn" type="button" aria-label="Close feedback" class="shrink-0 w-7 h-7 rounded-lg surface-subtle text-muted hover:text-rose-500 text-xs flex items-center justify-center">✕</button>
       </div>
-      <p id="fbLessonLabel" class="text-xs text-muted"></p>
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-fb="Helpful" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">👍 Helpful</button>
-        <button type="button" data-fb="Not Sure" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">🤔 Not Sure</button>
-        <button type="button" data-fb="Ask" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">💬 Ask</button>
+        <button type="button" data-fb="Helpful" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">👍 Helpful</button>
+        <button type="button" data-fb="Not Sure" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">🤔 Not Sure</button>
+        <button type="button" data-fb="Ask" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">💬 Ask</button>
       </div>
       <textarea id="fbNoteInput" rows="2" placeholder="မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)..."
                 class="w-full rounded-lg surface-subtle px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
-      <div class="flex justify-end gap-2">
-        <button id="skipFbBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-muted">Skip</button>
-        <button id="submitFbBtn" type="button" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Submit</button>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] text-muted">Submit (သို့) Close နှိပ်လျှင် Congratulations Box ပေါ်လာပါမည်</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="skipFbBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-muted hover:text-rose-500">Skip</button>
+          <button id="submitFbBtn" type="button" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Submit</button>
+        </div>
       </div>
     </div>
   </div>
@@ -938,7 +1063,7 @@
 
       // ---- Centralized Light-Mode Contrast Fix + Pure JS SQL Autocomplete Injector ----
       const TIS_SQL_AUTOCOMPLETE_JS = "\n(function () {\n  if (window.__TIS_SQL_AC_INIT__) return;\n  window.__TIS_SQL_AC_INIT__ = true;\n\n  var STORAGE_KEY = \"tis_sql_autohint\";\n  function isHintEnabled() {\n    try { return localStorage.getItem(STORAGE_KEY) !== \"off\"; } catch (e) { return true; }\n  }\n  function setHintEnabled(val) {\n    try { localStorage.setItem(STORAGE_KEY, val ? \"on\" : \"off\"); } catch (e) {}\n  }\n\n  var SQL_KEYWORDS = [\n    \"SELECT\", \"FROM\", \"WHERE\", \"GROUP BY\", \"HAVING\", \"ORDER BY\", \"LIMIT\", \"OFFSET\",\n    \"AS\", \"DISTINCT\", \"AND\", \"OR\", \"NOT\", \"IN\", \"NOT IN\", \"BETWEEN\", \"LIKE\",\n    \"IS NULL\", \"IS NOT NULL\", \"ASC\", \"DESC\",\n    \"INNER JOIN\", \"LEFT JOIN\", \"RIGHT JOIN\", \"JOIN\", \"ON\",\n    \"UNION\", \"UNION ALL\", \"CASE\", \"WHEN\", \"THEN\", \"ELSE\", \"END\",\n    \"WITH\", \"OVER\", \"PARTITION BY\"\n  ];\n  var SQL_FUNCTIONS = [\n    { label: \"COUNT(*)\", insert: \"COUNT(*)\", cursorBack: 0 },\n    { label: \"COUNT(DISTINCT )\", insert: \"COUNT(DISTINCT )\", cursorBack: 1 },\n    { label: \"COUNT()\", insert: \"COUNT()\", cursorBack: 1 },\n    { label: \"SUM()\", insert: \"SUM()\", cursorBack: 1 },\n    { label: \"AVG()\", insert: \"AVG()\", cursorBack: 1 },\n    { label: \"MIN()\", insert: \"MIN()\", cursorBack: 1 },\n    { label: \"MAX()\", insert: \"MAX()\", cursorBack: 1 },\n    { label: \"ROUND()\", insert: \"ROUND(, 2)\", cursorBack: 4 },\n    { label: \"COALESCE()\", insert: \"COALESCE(, 0)\", cursorBack: 4 },\n    { label: \"IFNULL()\", insert: \"IFNULL(, 0)\", cursorBack: 4 },\n    { label: \"UPPER()\", insert: \"UPPER()\", cursorBack: 1 },\n    { label: \"LOWER()\", insert: \"LOWER()\", cursorBack: 1 },\n    { label: \"LENGTH()\", insert: \"LENGTH()\", cursorBack: 1 },\n    { label: \"SUBSTR()\", insert: \"SUBSTR(, 1, 4)\", cursorBack: 7 },\n    { label: \"STRFTIME()\", insert: \"STRFTIME('%Y-%m', )\", cursorBack: 1 },\n    { label: \"ROW_NUMBER() OVER ()\", insert: \"ROW_NUMBER() OVER ()\", cursorBack: 1 },\n    { label: \"RANK() OVER ()\", insert: \"RANK() OVER ()\", cursorBack: 1 },\n    { label: \"DENSE_RANK() OVER ()\", insert: \"DENSE_RANK() OVER ()\", cursorBack: 1 }\n  ];\n\n  var SKIP_COL_TOKENS = {\n    \"PRIMARY\": 1, \"KEY\": 1, \"FOREIGN\": 1, \"CONSTRAINT\": 1, \"UNIQUE\": 1, \"CHECK\": 1,\n    \"INTEGER\": 1, \"INT\": 1, \"TEXT\": 1, \"REAL\": 1, \"NUMERIC\": 1, \"BLOB\": 1, \"VARCHAR\": 1,\n    \"DECIMAL\": 1, \"DATE\": 1, \"DATETIME\": 1, \"BOOLEAN\": 1, \"NOT\": 1, \"NULL\": 1, \"DEFAULT\": 1,\n    \"AUTOINCREMENT\": 1, \"REFERENCES\": 1\n  };\n\n  function collectSchemaCatalog() {\n    var tables = {};\n    var cols = {};\n\n    // 1. Parse CREATE TABLE statements from inline <script> blocks\n    var scripts = document.querySelectorAll(\"script\");\n    var ctRegex = /CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s*\\(([^;]+?)\\)/gi;\n    for (var s = 0; s < scripts.length; s++) {\n      var txt = scripts[s].textContent || \"\";\n      if (txt.indexOf(\"CREATE TABLE\") === -1 && txt.indexOf(\"create table\") === -1) continue;\n      // Unescape \\n inside JS string literals so column lines parse cleanly\n      var normalized = txt.replace(/\\\\n/g, \"\\n\").replace(/\\\\t/g, \" \");\n      var m;\n      ctRegex.lastIndex = 0;\n      while ((m = ctRegex.exec(normalized)) !== null) {\n        var tName = m[1];\n        if (tName && !SKIP_COL_TOKENS[tName.toUpperCase()]) tables[tName] = true;\n        var body = m[2] || \"\";\n        // Split top-level commas (ignore commas inside DECIMAL(10,2))\n        var depth = 0, start = 0, parts = [];\n        for (var i = 0; i < body.length; i++) {\n          var ch = body[i];\n          if (ch === \"(\") depth++;\n          else if (ch === \")\") depth = Math.max(0, depth - 1);\n          else if (ch === \",\" && depth === 0) { parts.push(body.slice(start, i)); start = i + 1; }\n        }\n        parts.push(body.slice(start));\n        for (var p = 0; p < parts.length; p++) {\n          var line = parts[p].trim();\n          var cm = line.match(/^[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s+/);\n          if (cm && cm[1] && !SKIP_COL_TOKENS[cm[1].toUpperCase()]) {\n            cols[cm[1]] = true;\n          }\n        }\n      }\n    }\n\n    // 2. Scan rendered Practice Table <th> headers as fallback/supplement\n    var ths = document.querySelectorAll(\"table th\");\n    for (var t = 0; t < ths.length; t++) {\n      var h = (ths[t].textContent || \"\").trim();\n      if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(h) && !SKIP_COL_TOKENS[h.toUpperCase()]) {\n        cols[h] = true;\n      }\n    }\n\n    // 3. Live SQLite db if exposed on window\n    try {\n      if (window.db && typeof window.db.exec === \"function\") {\n        var res = window.db.exec(\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'\");\n        if (res && res[0] && res[0].values) {\n          res[0].values.forEach(function (row) {\n            var tn = String(row[0] || \"\");\n            if (tn) {\n              tables[tn] = true;\n              var info = window.db.exec(\"PRAGMA table_info(\" + tn + \")\");\n              if (info && info[0] && info[0].values) {\n                info[0].values.forEach(function (r) { if (r[1]) cols[String(r[1])] = true; });\n              }\n            }\n          });\n        }\n      }\n    } catch (e) {}\n\n    var items = [];\n    Object.keys(tables).sort().forEach(function (name) {\n      items.push({ label: name, insert: name, cursorBack: 0, kind: \"TBL\", kindLabel: \"TABLE\" });\n    });\n    Object.keys(cols).sort().forEach(function (name) {\n      if (!tables[name]) items.push({ label: name, insert: name, cursorBack: 0, kind: \"COL\", kindLabel: \"COL\" });\n    });\n    SQL_KEYWORDS.forEach(function (kw) {\n      items.push({ label: kw, insert: kw, cursorBack: 0, kind: \"KW\", kindLabel: \"SQL\" });\n    });\n    SQL_FUNCTIONS.forEach(function (fn) {\n      items.push({ label: fn.label, insert: fn.insert, cursorBack: fn.cursorBack, kind: \"FN\", kindLabel: \"FUNC\" });\n    });\n    return items;\n  }\n\n  function isSqlTextarea(ta) {\n    if (!ta || ta.tagName !== \"TEXTAREA\") return false;\n    if (ta.readOnly || ta.disabled) return false;\n    var id = (ta.id || \"\").toLowerCase();\n    if (id.indexOf(\"share\") !== -1 || id.indexOf(\"feedback\") !== -1 || id.indexOf(\"note\") !== -1) return false;\n    var cls = (ta.className || \"\").toLowerCase();\n    var ph = (ta.getAttribute(\"placeholder\") || \"\").toLowerCase();\n    var val = (ta.value || \"\").toUpperCase();\n    if (id.indexOf(\"sql\") !== -1 || id.indexOf(\"query\") !== -1 || id.indexOf(\"editor\") !== -1) return true;\n    if (cls.indexOf(\"sql\") !== -1 || cls.indexOf(\"code\") !== -1 || cls.indexOf(\"font-mono\") !== -1) return true;\n    if (ph.indexOf(\"select\") !== -1 || ph.indexOf(\"sql\") !== -1 || ph.indexOf(\"query\") !== -1) return true;\n    if (val.indexOf(\"SELECT\") !== -1 || val.indexOf(\"-- \") !== -1) return true;\n    return false;\n  }\n\n  // Caret coordinate calculator using a hidden mirror div\n  var MIRROR_PROPS = [\n    \"direction\", \"boxSizing\", \"width\", \"height\", \"overflowX\", \"overflowY\",\n    \"borderTopWidth\", \"borderRightWidth\", \"borderBottomWidth\", \"borderLeftWidth\",\n    \"paddingTop\", \"paddingRight\", \"paddingBottom\", \"paddingLeft\",\n    \"fontStyle\", \"fontVariant\", \"fontWeight\", \"fontStretch\", \"fontSize\",\n    \"fontSizeAdjust\", \"lineHeight\", \"fontFamily\", \"textAlign\", \"textTransform\",\n    \"textIndent\", \"textDecoration\", \"letterSpacing\", \"wordSpacing\", \"tabSize\"\n  ];\n  function getCaretViewportPos(ta, pos) {\n    var div = document.createElement(\"div\");\n    var style = window.getComputedStyle(ta);\n    div.style.position = \"fixed\";\n    div.style.visibility = \"hidden\";\n    div.style.whiteSpace = \"pre-wrap\";\n    div.style.wordWrap = \"break-word\";\n    div.style.top = \"0px\";\n    div.style.left = \"-9999px\";\n    for (var i = 0; i < MIRROR_PROPS.length; i++) {\n      var p = MIRROR_PROPS[i];\n      div.style[p] = style[p];\n    }\n    div.textContent = ta.value.substring(0, pos);\n    var span = document.createElement(\"span\");\n    span.textContent = ta.value.substring(pos) || \".\";\n    div.appendChild(span);\n    document.body.appendChild(div);\n    var rect = ta.getBoundingClientRect();\n    var lh = parseFloat(style.lineHeight) || (parseFloat(style.fontSize) || 14) * 1.4;\n    var left = rect.left + span.offsetLeft - ta.scrollLeft;\n    var top = rect.top + span.offsetTop - ta.scrollTop + lh + 2;\n    document.body.removeChild(div);\n    return { left: left, top: top };\n  }\n\n  var popup = null;\n  var activeTa = null;\n  var activeMatches = [];\n  var activeIdx = 0;\n  var activeTokenStart = 0;\n  var catalogCache = null;\n\n  function ensurePopup() {\n    if (popup) return popup;\n    popup = document.createElement(\"div\");\n    popup.id = \"tis-sql-ac-popup\";\n    popup.className = \"tis-sql-ac-popup\";\n    popup.style.display = \"none\";\n    document.body.appendChild(popup);\n    return popup;\n  }\n\n  function hidePopup() {\n    if (popup) popup.style.display = \"none\";\n    activeMatches = [];\n    activeIdx = 0;\n  }\n\n  function getMatches(prefix, forceAll) {\n    if (!catalogCache || catalogCache.length < 35) catalogCache = collectSchemaCatalog();\n    var up = (prefix || \"\").toUpperCase();\n    if (!up && !forceAll) return [];\n    var starts = [], contains = [];\n    for (var i = 0; i < catalogCache.length; i++) {\n      var it = catalogCache[i];\n      var lblUp = it.label.toUpperCase();\n      if (!up) {\n        starts.push(it);\n      } else if (lblUp === up) {\n        // Exact match already typed \u2014 don't pop up unless forced\n        if (forceAll) starts.push(it);\n      } else if (lblUp.indexOf(up) === 0) {\n        starts.push(it);\n      } else if (up.length >= 2 && lblUp.indexOf(up) !== -1) {\n        contains.push(it);\n      }\n    }\n    // Sort prefix matches: exact prefix shorter labels first, keeping TBL/COL/KW balanced\n    var rank = { KW: 1, TBL: 2, COL: 2, FN: 3 };\n    starts.sort(function (a, b) {\n      if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];\n      return a.label.length - b.label.length;\n    });\n    return starts.concat(contains).slice(0, 8);\n  }\n\n  function applySelection(idx) {\n    if (!activeTa || !activeMatches[idx]) return;\n    var item = activeMatches[idx];\n    var val = activeTa.value;\n    var end = activeTa.selectionStart;\n    var before = val.substring(0, activeTokenStart);\n    var after = val.substring(end);\n    activeTa.value = before + item.insert + after;\n    var newCaret = before.length + item.insert.length - (item.cursorBack || 0);\n    activeTa.setSelectionRange(newCaret, newCaret);\n    activeTa.focus();\n    activeTa.dispatchEvent(new Event(\"input\", { bubbles: true }));\n    hidePopup();\n  }\n\n  function renderPopup(ta) {\n    var box = ensurePopup();\n    if (!activeMatches.length) { hidePopup(); return; }\n    box.innerHTML = \"\";\n    activeMatches.forEach(function (item, idx) {\n      var row = document.createElement(\"div\");\n      row.className = \"tis-sql-ac-item\" + (idx === activeIdx ? \" is-active\" : \"\");\n      row.innerHTML =\n        '<span class=\"tis-sql-ac-label\">' + item.label.replace(/</g, \"&lt;\") + '</span>' +\n        '<span class=\"tis-sql-ac-badge tis-ac-' + item.kind.toLowerCase() + '\">' + item.kindLabel + '</span>';\n      row.addEventListener(\"mousedown\", function (e) {\n        e.preventDefault();\n        applySelection(idx);\n      });\n      box.appendChild(row);\n    });\n    var pos = getCaretViewportPos(ta, ta.selectionStart);\n    box.style.display = \"block\";\n    var bw = box.offsetWidth || 230;\n    var bh = box.offsetHeight || 180;\n    var left = Math.min(Math.max(8, pos.left), Math.max(8, window.innerWidth - bw - 12));\n    var top = pos.top;\n    if (top + bh > window.innerHeight - 10) {\n      top = Math.max(8, pos.top - bh - 26);\n    }\n    box.style.left = left + \"px\";\n    box.style.top = top + \"px\";\n  }\n\n  function updateAutocomplete(ta, forceAll) {\n    if (!isHintEnabled() && !forceAll) { hidePopup(); return; }\n    var pos = ta.selectionStart;\n    if (pos !== ta.selectionEnd) { hidePopup(); return; }\n    var textBefore = ta.value.substring(0, pos);\n    // Do not trigger inside single-quoted string or -- comment on current line\n    var lineStart = textBefore.lastIndexOf(\"\\n\") + 1;\n    var curLine = textBefore.substring(lineStart);\n    if (curLine.indexOf(\"--\") !== -1) { hidePopup(); return; }\n    var quotes = (curLine.match(/'/g) || []).length;\n    if (quotes % 2 === 1) { hidePopup(); return; }\n\n    var m = textBefore.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);\n    var prefix = m ? m[1] : \"\";\n    if (!prefix && !forceAll) { hidePopup(); return; }\n    activeTa = ta;\n    activeTokenStart = pos - prefix.length;\n    activeMatches = getMatches(prefix, forceAll);\n    activeIdx = 0;\n    renderPopup(ta);\n  }\n\n  function refreshAllToggleButtons() {\n    var on = isHintEnabled();\n    var btns = document.querySelectorAll(\".tis-ac-toggle-btn\");\n    for (var i = 0; i < btns.length; i++) {\n      btns[i].classList.toggle(\"is-on\", on);\n      btns[i].textContent = on ? \"\u2728 Auto-Hint: ON\" : \"Auto-Hint: OFF\";\n      btns[i].title = on ? \"SQL Code Autocomplete \u1016\u103d\u1004\u1037\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1015\u102d\u1010\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\" : \"SQL Code Autocomplete \u1015\u102d\u1010\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1016\u103d\u1004\u1037\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\";\n    }\n    if (!on) hidePopup();\n  }\n\n  function attachToggleNear(ta) {\n    if (ta.dataset.tisAcToggleAttached) return;\n    ta.dataset.tisAcToggleAttached = \"1\";\n    var btn = document.createElement(\"button\");\n    btn.type = \"button\";\n    btn.className = \"tis-ac-toggle-btn\";\n    btn.addEventListener(\"click\", function (e) {\n      e.preventDefault();\n      e.stopPropagation();\n      setHintEnabled(!isHintEnabled());\n      refreshAllToggleButtons();\n      ta.focus();\n    });\n\n    // Try placing cleanly inside the nearest editor header bar if present\n    var placed = false;\n    var prev = ta.previousElementSibling;\n    if (prev && prev.tagName === \"DIV\" && prev.children.length >= 1 && prev.offsetHeight > 16 && prev.offsetHeight < 56) {\n      var rightGroup = document.createElement(\"div\");\n      rightGroup.style.display = \"inline-flex\";\n      rightGroup.style.alignItems = \"center\";\n      rightGroup.style.gap = \"8px\";\n      if (prev.lastElementChild && prev.children.length >= 2) {\n        var lastEl = prev.lastElementChild;\n        prev.insertBefore(rightGroup, lastEl);\n        rightGroup.appendChild(btn);\n        rightGroup.appendChild(lastEl);\n      } else {\n        prev.appendChild(btn);\n      }\n      placed = true;\n    }\n    if (!placed && ta.parentNode) {\n      var bar = document.createElement(\"div\");\n      bar.style.display = \"flex\";\n      bar.style.justifyContent = \"flex-end\";\n      bar.style.marginBottom = \"4px\";\n      bar.appendChild(btn);\n      ta.parentNode.insertBefore(bar, ta);\n    }\n    refreshAllToggleButtons();\n  }\n\n  function attachToTextarea(ta) {\n    if (!isSqlTextarea(ta) || ta.dataset.tisAcBound) return;\n    ta.dataset.tisAcBound = \"1\";\n    attachToggleNear(ta);\n\n    ta.addEventListener(\"input\", function () {\n      updateAutocomplete(ta, false);\n    });\n    ta.addEventListener(\"keydown\", function (e) {\n      if (e.ctrlKey && e.code === \"Space\") {\n        e.preventDefault();\n        catalogCache = collectSchemaCatalog();\n        updateAutocomplete(ta, true);\n        return;\n      }\n      if (!popup || popup.style.display === \"none\" || !activeMatches.length) return;\n      if (e.key === \"ArrowDown\") {\n        e.preventDefault();\n        activeIdx = (activeIdx + 1) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"ArrowUp\") {\n        e.preventDefault();\n        activeIdx = (activeIdx - 1 + activeMatches.length) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"Tab\" || (e.key === \"Enter\" && !e.ctrlKey && !e.metaKey)) {\n        e.preventDefault();\n        applySelection(activeIdx);\n      } else if (e.key === \"Escape\") {\n        e.preventDefault();\n        hidePopup();\n      }\n    });\n    ta.addEventListener(\"blur\", function () {\n      setTimeout(hidePopup, 140);\n    });\n    ta.addEventListener(\"scroll\", hidePopup);\n  }\n\n  function scanEditors() {\n    catalogCache = collectSchemaCatalog();\n    var list = document.querySelectorAll(\"textarea\");\n    for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n  }\n\n  if (document.readyState === \"loading\") {\n    document.addEventListener(\"DOMContentLoaded\", scanEditors);\n  } else {\n    scanEditors();\n  }\n  setTimeout(scanEditors, 500);\n  setTimeout(scanEditors, 1600);\n\n  if (window.MutationObserver) {\n    var obs = new MutationObserver(function () {\n      var list = document.querySelectorAll(\"textarea\");\n      for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n    });\n    if (document.body) obs.observe(document.body, { childList: true, subtree: true });\n  }\n})();\n";
-      function patchSlideLightModeHtml(rawHtml) {
+      function patchSlideLightModeHtml(rawHtml, lessonId) {
         if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
         const twConfigTag = `<script>if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }<\/script>`;
         const lightCssTag = `<style id="tis-light-contrast-fix">
@@ -1061,16 +1186,147 @@
         } else {
           out = `${twConfigTag}\n${lightCssTag}\n` + out;
         }
+        // 1. Fix double-escaped literal "\\n" inside slide share caption arrays
+        out = out.replace(/\.join\(\s*["']\\\\n["']\s*\)/g, '.join("\\n")');
+
+        // 2. Align hardcoded lesson SHARE_URL with the actual opened lessonId
+        if (lessonId) {
+          const safeLid = encodeURIComponent(String(lessonId));
+          const canonicalLessonUrl = `${window.location.origin}${window.location.pathname}?lesson=${safeLid}`;
+          out = out.replace(
+            /https:\/\/arkarpro\.github\.io\/tis\/slides\/sql_course\.html\?lesson=[A-Za-z0-9_\-]+/g,
+            canonicalLessonUrl
+          );
+        }
+
+        // 3. Prevent Run & Check Answer from auto-popping #congratsModal; Finish & Celebrate opens immediately (no forced feedback popup)
+        out = out.replace(/setTimeout\(\s*openCongratsModal\s*,\s*450\s*\)\s*;?/g, "/* congrats only via Finish & Celebrate */");
+        out = out.replace(
+          "completed: Boolean(isFinal || doneCount >= STEPS.length),",
+          "completed: Boolean(isFinal || doneCount >= STEPS.length), is_last_step: (typeof state !== 'undefined' && typeof STEPS !== 'undefined' ? state.idx === STEPS.length - 1 : true),"
+        );
+        // Fix literal \\n in share captions across older slides automatically
+        out = out.replace(/\.join\("\\\\n"\)/g, '.join("\\n")');
+        // Inject mobile zero-overlap CSS safeguard for older slides before Phase 2 Drive rollout
+        const mobileSafeCss = `<style id="tis-mobile-safe-header">@media (max-width: 639px){header .flex.items-center.justify-between.gap-3{flex-wrap:wrap;gap:6px !important;}header .flex.items-center.gap-2.shrink-0{flex-wrap:wrap;width:100%;justify-content:space-between;gap:5px !important;}}</style>`;
+        if (out.includes("</head>")) {
+          out = out.replace("</head>", mobileSafeCss + "</head>");
+        }
+
+        const bridgeScriptTag = `<script id="tis-portal-bridge">
+(function () {
+  window.__tisFeedbackDone = false;
+  window.__tisPendingCongrats = false;
+  var _bridgeLessonId = ${JSON.stringify(lessonId || "")};
+  var _bridgeOrigin = ${JSON.stringify(window.location.origin + window.location.pathname)};
+
+  function cleanCaption(raw) {
+    return String(raw || "").replace(/\\\\n/g, "\\n").trim();
+  }
+
+  function getCanonicalUrl() {
+    var linkEl = document.getElementById("congratsShareLink");
+    if (linkEl && linkEl.href) return linkEl.href;
+    if (_bridgeLessonId) return _bridgeOrigin + "?lesson=" + encodeURIComponent(_bridgeLessonId);
+    return _bridgeOrigin;
+  }
+
+  function getSlideCaption() {
+    var capEl = document.getElementById("congratsCaption");
+    if (capEl && typeof capEl.value === "string" && capEl.value.trim()) {
+      return cleanCaption(capEl.value);
+    }
+    var prevEl = document.getElementById("sharePreview");
+    if (prevEl && prevEl.textContent && prevEl.textContent.trim()) {
+      return cleanCaption(prevEl.textContent);
+    }
+    return "Congratulations! 🎉 " + getCanonicalUrl();
+  }
+
+  function showLocalToast(msg) {
+    var toast = document.getElementById("congratsToast");
+    if (toast) {
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+    }
+  }
+
+  // Intercept LinkedIn & Facebook share buttons inside slide iframe and delegate to parent window
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#shareLinkedinBtn, #shareFacebookBtn") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var platform = btn.id === "shareLinkedinBtn" ? "linkedin" : "facebook";
+    var caption = getSlideCaption();
+    var capEl = document.getElementById("congratsCaption");
+    if (capEl) capEl.value = caption;
+    var url = getCanonicalUrl();
+    try {
+      window.parent.postMessage({
+        type: "tis_share_request",
+        platform: platform,
+        caption: caption,
+        url: url
+      }, "*");
+    } catch (_) {}
+  }, true);
+
+  // Ensure every slide's Celebration modal has a Next Lesson CTA connected to parent portal
+  function ensureCongratsNextButton() {
+    var modal = document.getElementById("congratsModal");
+    if (!modal || document.getElementById("congratsNextLessonBtn")) return;
+    var shareBtn = document.getElementById("shareLinkedinBtn");
+    var host = shareBtn && shareBtn.parentElement ? shareBtn.parentElement.parentElement : null;
+    if (!host) return;
+    var lang = "mm";
+    try { lang = localStorage.getItem("tis_sql_lang") || "mm"; } catch (_) {}
+    var btn = document.createElement("button");
+    btn.id = "congratsNextLessonBtn";
+    btn.type = "button";
+    btn.className = "w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#1F8A70] to-emerald-600 hover:from-[#166D58] hover:to-emerald-700 text-white text-sm font-extrabold shadow-md transition";
+    btn.textContent = lang === "en" ? "Continue to Next Lesson →" : "နောက်သင်ခန်းစာသို့ ဆက်သွားမယ် →";
+    btn.addEventListener("click", function () {
+      try { window.parent.postMessage({ type: "tis_sql_next_lesson", lesson_id: _bridgeLessonId }, "*"); } catch (_) {}
+      modal.classList.add("hidden");
+    });
+    host.insertBefore(btn, shareBtn.parentElement);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureCongratsNextButton);
+  } else {
+    ensureCongratsNextButton();
+  }
+
+  // Listen for parent commands (show congrats, share toast, or language sync)
+  window.addEventListener("message", function (ev) {
+    var d = ev.data || {};
+    if (d.type === "tis_show_congrats") {
+      var m = document.getElementById("congratsModal");
+      if (m) m.classList.remove("hidden");
+    } else if (d.type === "tis_share_toast" && d.message) {
+      showLocalToast(d.message);
+    } else if (d.type === "tis_set_lang" && (d.lang === "en" || d.lang === "mm")) {
+      var nextBtn = document.getElementById("congratsNextLessonBtn");
+      if (nextBtn && !document.getElementById("congratsNextLessonLabel")) {
+        nextBtn.textContent = d.lang === "en" ? "Continue to Next Lesson →" : "နောက်သင်ခန်းစာသို့ ဆက်သွားမယ် →";
+      }
+    }
+  });
+})();
+<\/script>`;
+
         if (out.includes("</body>")) {
-          out = out.replace("</body>", `${acScriptTag}\n</body>`);
+          out = out.replace("</body>", `${acScriptTag}\n${bridgeScriptTag}\n</body>`);
         } else {
-          out = out + `\n${acScriptTag}`;
+          out = out + `\n${acScriptTag}\n${bridgeScriptTag}`;
         }
         return out;
       }
 
       // ---- Navigation Switcher ----
       function switchView(viewName) {
+        if (typeof closeFeedbackModal === "function") closeFeedbackModal(false);
         currentView = viewName;
         ["viewLoginGate", "viewLoading", "viewProfile", "viewPractice", "viewLearn", "viewReader"].forEach((id) => {
           document.getElementById(id).classList.add("hidden");
@@ -1306,6 +1562,181 @@
           }
         }
       }
+
+      // ---- Learner Leaderboard (Privacy-Safe: Name Only + Rank & XP) ----
+      let activeProfileActivityTab = "activity";
+      let leaderboardCache = null;
+      let leaderboardLoading = false;
+
+      function setProfileActivityTab(mode) {
+        activeProfileActivityTab = mode === "leaderboard" ? "leaderboard" : "activity";
+        const isLb = activeProfileActivityTab === "leaderboard";
+        const actPanel = document.getElementById("dailyActivityPanel");
+        const lbPanel = document.getElementById("leaderboardPanel");
+        const btnAct = document.getElementById("switchDailyActBtn");
+        const btnLb = document.getElementById("switchLeaderboardBtn");
+        if (actPanel) actPanel.classList.toggle("hidden", isLb);
+        if (lbPanel) lbPanel.classList.toggle("hidden", !isLb);
+        if (btnAct) {
+          btnAct.className = isLb
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted hover:text-rose-500 transition"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white shadow-sm transition";
+        }
+        if (btnLb) {
+          btnLb.className = isLb
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500 text-white shadow-sm transition inline-flex items-center gap-1"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted hover:text-amber-500 transition inline-flex items-center gap-1";
+        }
+        const headingEl = document.getElementById("heatmapHeading");
+        const subEl = document.getElementById("heatmapMonthBadge");
+        if (isLb) {
+          if (headingEl) headingEl.textContent = "🏆 SQL Lab Leaderboard";
+          if (subEl) subEl.textContent = "Top Learners by XP";
+          loadAndRenderLeaderboard(false);
+        } else {
+          renderProfileView();
+        }
+      }
+
+      async function loadAndRenderLeaderboard(forceRefresh) {
+        const podiumEl = document.getElementById("lbPodiumGrid");
+        const tbodyEl = document.getElementById("lbTableBody");
+        const summaryEl = document.getElementById("lbMyRankSummary");
+        if (!tbodyEl || !podiumEl) return;
+
+        if (!forceRefresh && Array.isArray(dashboard && dashboard.leaderboard) && dashboard.leaderboard.length) {
+          leaderboardCache = dashboard.leaderboard;
+        }
+
+        if (!forceRefresh && leaderboardCache && ((Array.isArray(leaderboardCache) && leaderboardCache.length) || (Array.isArray(leaderboardCache.list) && leaderboardCache.list.length))) {
+          renderLeaderboardUi(leaderboardCache);
+          return;
+        }
+
+        if (leaderboardLoading) return;
+        leaderboardLoading = true;
+        podiumEl.innerHTML = "";
+        tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard ကို ဖတ်နေပါသည်...</td></tr>`;
+
+        try {
+          const token = localStorage.getItem("tis_google_token") || "";
+          const res = await apiPost({ action: "getSqlLeaderboard", token });
+          if (res && res.status === "success" && Array.isArray(res.leaderboard)) {
+            leaderboardCache = { list: res.leaderboard, me: res.me || null };
+            renderLeaderboardUi(leaderboardCache);
+          } else {
+            // Graceful fallback before Apps Script endpoint is deployed: show current learner's own XP
+            const myXp = ((dashboard && dashboard.history) || []).reduce((acc, h) => acc + (parseInt(h.xp, 10) || 0), 0);
+            const fallbackList = dashboard ? [{
+              name: dashboard.display_name || "You",
+              xp: myXp,
+              lessons: ((dashboard.solved_lesson_ids || []).length + (dashboard.solved_practice_ids || []).length),
+              is_me: true
+            }] : [];
+            renderLeaderboardUi({ list: fallbackList, me: null });
+            if (summaryEl) {
+              summaryEl.textContent = "Live Leaderboard endpoint ချိတ်ဆက်ပြီးသည်နှင့် Top 20 Ranking နှင့် သင့်အဆင့် ပေါ်လာပါမည်";
+            }
+          }
+        } catch (_) {
+          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard data ခေတ္တဖတ်၍မရပါ — Refresh ပြန်နှိပ်ကြည့်ပါ။</td></tr>`;
+        } finally {
+          leaderboardLoading = false;
+        }
+      }
+
+      function renderLeaderboardUi(payload) {
+        const podiumEl = document.getElementById("lbPodiumGrid");
+        const tbodyEl = document.getElementById("lbTableBody");
+        const summaryEl = document.getElementById("lbMyRankSummary");
+        if (!tbodyEl || !podiumEl) return;
+
+        const rawList = Array.isArray(payload) ? payload : ((payload && payload.list) || []);
+        const serverMe = (!Array.isArray(payload) && payload && payload.me) ? payload.me : null;
+        const cleanRows = rawList.slice().sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+        if (!cleanRows.length) {
+          podiumEl.innerHTML = "";
+          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard မှတ်တမ်း မရှိသေးပါ။</td></tr>`;
+          return;
+        }
+
+        const TOP_LIMIT = 20;
+        const myNameNorm = String((dashboard && dashboard.display_name) || "").trim().toLowerCase();
+        const myIdxInList = cleanRows.findIndex((r) => r.is_me || String(r.name || "").trim().toLowerCase() === myNameNorm);
+        const myRecord = myIdxInList >= 0
+          ? { rank: myIdxInList + 1, name: cleanRows[myIdxInList].name, xp: Number(cleanRows[myIdxInList].xp) || 0 }
+          : (serverMe ? { rank: Number(serverMe.rank) || 0, name: serverMe.name || (dashboard && dashboard.display_name) || "You", xp: Number(serverMe.xp) || 0 } : null);
+
+        if (summaryEl) {
+          if (myRecord && myRecord.rank > 0) {
+            const topNote = myRecord.rank <= 10 ? "🔥 Top 10" : (myRecord.rank <= 20 ? "⭐ Top 20" : "Keep going!");
+            summaryEl.innerHTML = `သင့်လက်ရှိအဆင့်: <strong class="text-rose-500">Rank #${myRecord.rank}</strong> (<strong class="text-amber-600 dark:text-amber-400">${myRecord.xp.toLocaleString()} XP</strong>) • ${topNote}`;
+          } else {
+            summaryEl.textContent = "Top 20 SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်";
+          }
+        }
+
+        const medals = ["🥇", "🥈", "🥉"];
+        const podiumStyles = [
+          "border-amber-400/50 bg-amber-500/10",
+          "border-slate-400/40 bg-slate-500/10",
+          "border-orange-400/40 bg-orange-500/10"
+        ];
+        podiumEl.innerHTML = cleanRows.slice(0, 3).map((r, i) => {
+          const isMe = r.is_me || String(r.name || "").trim().toLowerCase() === myNameNorm;
+          return `
+            <div class="rounded-xl p-3 border ${podiumStyles[i]} flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-cyan-400 text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">${escHtml(getInitials(r.name, ""))}</span>
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold text-amber-600 dark:text-amber-400">${medals[i]} Rank #${i + 1}</div>
+                  <div class="text-xs font-bold truncate">${escHtml(r.name)}${isMe ? ' <span class="text-[10px] text-rose-500">(You)</span>' : ''}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400">${(Number(r.xp) || 0).toLocaleString()} XP</div>
+              </div>
+            </div>`;
+        }).join("");
+
+        function buildRowHtml(rank, name, xp, isMe) {
+          const rankBadge = rank <= 3
+            ? `<span class="inline-flex items-center justify-center w-7 h-6 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 font-extrabold text-[11px]">#${rank}</span>`
+            : `<span class="inline-flex items-center justify-center min-w-[28px] px-1 h-6 rounded-md surface-subtle font-mono font-bold text-[11px] text-muted">#${rank}</span>`;
+          return `
+            <tr class="${isMe ? "bg-rose-50/80 dark:bg-rose-500/15 ring-1 ring-inset ring-rose-500/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/40"}">
+              <td class="py-2.5 px-3">${rankBadge}</td>
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full ${isMe ? "bg-rose-500 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200"} font-bold text-[10px] flex items-center justify-center shrink-0">${escHtml(getInitials(name, ""))}</span>
+                  <span class="font-semibold">${escHtml(name)}</span>
+                  ${isMe ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300">You</span>' : ''}
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-amber-600 dark:text-amber-400">${(Number(xp) || 0).toLocaleString()} XP</td>
+            </tr>`;
+        }
+
+        const top20 = cleanRows.slice(0, TOP_LIMIT);
+        let rowsHtml = top20.map((r, i) => {
+          const isMe = r.is_me || String(r.name || "").trim().toLowerCase() === myNameNorm;
+          return buildRowHtml(i + 1, r.name, r.xp, isMe);
+        }).join("");
+
+        // If the current learner is outside Top 20, pin their row cleanly right below #20
+        if (myRecord && myRecord.rank > TOP_LIMIT) {
+          rowsHtml += `
+            <tr>
+              <td colspan="3" class="py-1.5 px-3 text-center text-[11px] font-bold tracking-widest text-muted bg-slate-50/60 dark:bg-slate-900/40">• • •</td>
+            </tr>` + buildRowHtml(myRecord.rank, myRecord.name, myRecord.xp, true);
+        }
+
+        tbodyEl.innerHTML = rowsHtml;
+      }
+
+      document.getElementById("switchDailyActBtn").addEventListener("click", () => setProfileActivityTab("activity"));
+      document.getElementById("switchLeaderboardBtn").addEventListener("click", () => setProfileActivityTab("leaderboard"));
+      document.getElementById("refreshLeaderboardBtn").addEventListener("click", () => loadAndRenderLeaderboard(true));
 
       // Profile Edit Handlers
       document.getElementById("editProfileBtn").addEventListener("click", () => {
@@ -1627,6 +2058,7 @@
       }
 
       async function openItemInReader(lessonId, kind) {
+        if (typeof closeFeedbackModal === "function") closeFeedbackModal(false);
         const item = catalog.find((x) => x.lesson_id === lessonId);
         if (!item) return;
         activeLessonId = lessonId;
@@ -1690,6 +2122,7 @@
           overlay.classList.add("hidden");
           frame.srcdoc = slideCache[lessonId];
           frame.classList.remove("hidden");
+          scheduleAdjacentPrefetch(lessonId, activeReaderKind);
           return;
         }
 
@@ -1700,11 +2133,12 @@
         const token = localStorage.getItem("tis_google_token") || "";
         const res = await apiPost({ action: "getSqlCourseSlide", lesson_id: lessonId, token });
         if (res && res.status === "success" && res.html) {
-          const patched = patchSlideLightModeHtml(res.html);
-          slideCache[lessonId] = patched;
+          const patched = patchSlideLightModeHtml(res.html, lessonId);
+          putSlideCacheLru(lessonId, patched);
           overlay.classList.add("hidden");
           frame.srcdoc = patched;
           frame.classList.remove("hidden");
+          scheduleAdjacentPrefetch(lessonId, activeReaderKind);
           apiPost({
             action: "log_sql_progress",
             token,
@@ -1745,12 +2179,77 @@
         return `🚀 I've completed ${totalDone} SQL lessons & business questions on The Insights Solution (TIS) SQL Learning Zone! Practice real-world SQL here: ${refUrl}`;
       }
 
+      function isMobileBrowser() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+          (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+      }
+
+      async function copyTextSafe(text) {
+        const clean = String(text || "");
+        try {
+          await navigator.clipboard.writeText(clean);
+          return true;
+        } catch (_) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = clean;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            return true;
+          } catch (__) {
+            return false;
+          }
+        }
+      }
+
+      async function executeSocialShare({ platform, caption, url, onToast }) {
+        const cleanCaption = String(caption || "").replace(/\\n/g, "\n").trim();
+        const shareUrl = String(url || window.location.href).trim();
+        await copyTextSafe(cleanCaption || shareUrl);
+
+        // On Mobile, use native Web Share API so LinkedIn/Facebook apps receive caption + link directly
+        if (isMobileBrowser() && typeof navigator.share === "function") {
+          try {
+            await navigator.share({
+              title: "The Insights Solution (TIS) — SQL Lab",
+              text: cleanCaption || shareUrl,
+              url: shareUrl
+            });
+            if (onToast) onToast("Share menu ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        // Desktop (Laptop) & fallback: open web share composer
+        if (platform === "linkedin") {
+          const liUrl = cleanCaption
+            ? `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(cleanCaption)}`
+            : `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+          window.open(liUrl, "_blank", "noopener,width=680,height=640");
+          if (onToast) onToast("LinkedIn Post ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+        } else {
+          const fbUrl = cleanCaption
+            ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(cleanCaption)}`
+            : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+          window.open(fbUrl, "_blank", "noopener,width=680,height=640");
+          if (onToast) onToast("Caption ကို Copy ကူးပြီးပါပြီ — Facebook မှာ Paste ချပြီး Share နိုင်ပါတယ် ✓");
+        }
+      }
+
       async function handleShareAction(platform, specificQuestionId) {
         const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent((dashboard && dashboard.referral_code) || "TIS")}`;
-        const shareUrl = platform === "linkedin"
-          ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(refUrl)}`
-          : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(refUrl)}`;
-        window.open(shareUrl, "_blank", "noopener,width=640,height=600");
+        await executeSocialShare({
+          platform,
+          caption: buildShareCaption(),
+          url: refUrl
+        });
 
         const token = localStorage.getItem("tis_google_token") || "";
         const res = await apiPost({ action: "claimShareUnlock", token, platform, question_id: specificQuestionId || "" });
@@ -1959,18 +2458,22 @@
 
       document.getElementById("pqCongratsLinkedinBtn").addEventListener("click", async () => {
         const caption = document.getElementById("pqCongratsCaption").value || "";
-        await copyCongratsCaption();
-        const url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
-        window.open(url, "_blank", "noopener,width=680,height=640");
-        showPqCongratsToast("LinkedIn Post ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+        await executeSocialShare({
+          platform: "linkedin",
+          caption,
+          url: activeCongratsUrl,
+          onToast: showPqCongratsToast
+        });
       });
 
       document.getElementById("pqCongratsFacebookBtn").addEventListener("click", async () => {
         const caption = document.getElementById("pqCongratsCaption").value || "";
-        await copyCongratsCaption();
-        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeCongratsUrl)}&quote=${encodeURIComponent(caption)}`;
-        window.open(url, "_blank", "noopener,width=680,height=640");
-        showPqCongratsToast("Caption ကို Copy ကူးပြီးပါပြီ — Facebook မှာ Paste ချပြီး Share နိုင်ပါတယ် ✓");
+        await executeSocialShare({
+          platform: "facebook",
+          caption,
+          url: activeCongratsUrl,
+          onToast: showPqCongratsToast
+        });
       });
 
       document.getElementById("pqCongratsNextBtn").addEventListener("click", () => {
@@ -1979,7 +2482,10 @@
         if (nextLid) openItemInReader(nextLid, "practice");
       });
 
-      // ---- Lesson Completion & Feedback Popup (from iframe postMessage) ----
+      // ---- Lesson Completion & Feedback Popup (Bottom Drawer -> Congratulations Modal) ----
+      let feedbackLessonId = null;
+      const promptedFeedbackIds = new Set();
+
       document.querySelectorAll(".fb-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
           selectedFbTag = btn.getAttribute("data-fb");
@@ -1990,15 +2496,52 @@
         });
       });
 
-      function closeFeedbackModal() {
-        document.getElementById("feedbackModal").classList.add("hidden");
+      function triggerSlideCongratsModal() {
+        const frame = document.getElementById("slideFrame");
+        if (frame && frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage({ type: "tis_show_congrats" }, "*");
+          } catch (_) {}
+        }
       }
-      document.getElementById("closeFbBtn").addEventListener("click", closeFeedbackModal);
-      document.getElementById("skipFbBtn").addEventListener("click", closeFeedbackModal);
+
+      function openFeedbackModalForLesson(item) {
+        feedbackLessonId = item.lesson_id;
+        selectedFbTag = "Helpful";
+        document.querySelectorAll(".fb-chip").forEach((b) => {
+          const isDef = b.getAttribute("data-fb") === selectedFbTag;
+          b.classList.toggle("border-rose-500", isDef);
+          b.classList.toggle("text-rose-600", isDef);
+        });
+        document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
+        document.getElementById("fbNoteInput").value = "";
+        document.getElementById("feedbackModal").classList.remove("hidden");
+      }
+
+      function closeFeedbackModal(showCongratsAfter) {
+        const modal = document.getElementById("feedbackModal");
+        const wasOpen = modal && !modal.classList.contains("hidden");
+        if (modal) modal.classList.add("hidden");
+        feedbackLessonId = null;
+        if (showCongratsAfter && wasOpen) {
+          triggerSlideCongratsModal();
+        }
+      }
+
+      document.getElementById("closeFbBtn").addEventListener("click", () => closeFeedbackModal(false));
+      document.getElementById("skipFbBtn").addEventListener("click", () => closeFeedbackModal(false));
       document.getElementById("submitFbBtn").addEventListener("click", async () => {
+        const submitBtn = document.getElementById("submitFbBtn");
         const note = (document.getElementById("fbNoteInput").value || "").trim();
         const token = localStorage.getItem("tis_google_token") || "";
-        const item = catalog.find((x) => x.lesson_id === activeLessonId);
+        const targetLessonId = feedbackLessonId || activeLessonId;
+        const item = catalog.find((x) => x.lesson_id === targetLessonId);
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Saving...";
+        }
+
         if (token && item) {
           await apiPost({
             action: "log_sql_progress",
@@ -2011,10 +2554,22 @@
             pct: 100,
             feedback_choice: selectedFbTag,
             feedback_note: note
+          }).then(() => {
+            // Silently refresh dashboard & sidebar in background (NO iframe reload!)
+            apiPost({ action: "getSqlUserDashboard", token }).then((fresh) => {
+              if (fresh && fresh.status === "success") {
+                dashboard = fresh;
+                renderReaderSidebar();
+              }
+            }).catch(() => {});
           }).catch(() => {});
         }
-        closeFeedbackModal();
-        bootstrapPortal(currentView, activeLessonId);
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit";
+        }
+        closeFeedbackModal(false);
       });
 
       window.addEventListener("message", (ev) => {
@@ -2023,6 +2578,26 @@
         const d = ev.data || {};
         if ((d.type === "tis_theme_change" || d.type === "TIS_THEME_SYNC") && d.theme) {
           applyPortalTheme(d.theme);
+        } else if (d.type === "tis_lang_changed" && (d.lang === "en" || d.lang === "mm")) {
+          if (typeof applyPortalLang === "function") applyPortalLang(d.lang, false);
+        } else if (d.type === "tis_sql_next_lesson") {
+          const list = catalog.filter((x) => (activeReaderKind === "practice" ? x.kind === "practice" : x.kind !== "practice"));
+          const idx = list.findIndex((x) => x.lesson_id === (d.lesson_id || activeLessonId));
+          if (idx >= 0 && idx < list.length - 1) {
+            openItemInReader(list[idx + 1].lesson_id, activeReaderKind);
+          }
+        } else if (d.type === "tis_share_request") {
+          executeSocialShare({
+            platform: d.platform || "linkedin",
+            caption: d.caption || "",
+            url: d.url || `${window.location.origin}${window.location.pathname}${activeLessonId ? `?lesson=${encodeURIComponent(activeLessonId)}` : ""}`,
+            onToast: (msg) => {
+              const frame = document.getElementById("slideFrame");
+              if (frame && frame.contentWindow) {
+                try { frame.contentWindow.postMessage({ type: "tis_share_toast", message: msg }, "*"); } catch (_) {}
+              }
+            }
+          });
         } else if ((d.type === "tis_sql_progress" || d.type === "TIS_SQL_PROGRESS") && activeLessonId) {
           const item = catalog.find((x) => x.lesson_id === activeLessonId);
           const token = localStorage.getItem("tis_google_token") || "";
@@ -2030,7 +2605,8 @@
           const stepsDone = parseInt(d.steps_completed, 10) || 1;
           const totalSteps = parseInt(d.total_steps, 10) || (item.kind === "practice" ? 1 : 12);
           const pct = parseInt(d.pct, 10) || Math.round((stepsDone / totalSteps) * 100);
-          const isCompleted = Boolean(d.completed) || pct >= 90 || stepsDone >= totalSteps;
+          // Only mark completed on true completion (prevents premature Feedback popup at Step 14/15)
+          const isCompleted = Boolean(d.completed) || stepsDone >= totalSteps;
 
           apiPost({
             action: "log_sql_progress",
@@ -2063,32 +2639,278 @@
             renderReaderSidebar();
             if (item.kind === "practice") {
               openPqCongratsModal(item, d);
-            } else if (!d.feedback_choice) {
-              // Show portal feedback modal for regular Learn SQL lessons only
-              document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
-              document.getElementById("fbNoteInput").value = "";
-              document.getElementById("feedbackModal").classList.remove("hidden");
             }
+            // Feedback popup is intentionally disabled on completion; learners use the floating side Feedback icon anytime.
           }
         }
       });
 
-      // ---- Bootstrap Portal ----
+      // ---- Phase 1 Upgrades: Language Sync, Mobile Drawer, Floating Feedback, SWR Cache & Prefetch ----
+      let portalLang = "mm";
+      try {
+        const savedL = localStorage.getItem("tis_sql_lang");
+        if (savedL === "en" || savedL === "mm") portalLang = savedL;
+      } catch (_) {}
+
+      const PORTAL_I18N = {
+        mm: {
+          navPracticeShort: "Practice",
+          navPracticeFull: "Practice Business Questions",
+          navLearn: "Learn SQL",
+          navShare: "Share",
+          menuLanguage: "ဘာသာစကား",
+          menuProfileLb: "Profile & Leaderboard",
+          menuShareProgress: "တိုးတက်မှု မျှဝေရန်",
+          menuPremium: "Premium / သင်တန်းအပ်ရန်",
+          menuMainSite: "TIS Main Site သို့ပြန်ရန်",
+          menuQuickJump: "သင်ခန်းစာ အမြန်ရွေးရန်",
+          feedbackBtn: "Feedback"
+        },
+        en: {
+          navPracticeShort: "Practice",
+          navPracticeFull: "Practice Business Questions",
+          navLearn: "Learn SQL",
+          navShare: "Share",
+          menuLanguage: "Language",
+          menuProfileLb: "Profile & Leaderboard",
+          menuShareProgress: "Share Progress",
+          menuPremium: "Premium / Enroll",
+          menuMainSite: "Back to TIS Main Site",
+          menuQuickJump: "Quick Lesson Jump",
+          feedbackBtn: "Feedback"
+        }
+      };
+
+      function syncIframeLang() {
+        const frame = document.getElementById("slideFrame");
+        if (frame && frame.contentWindow) {
+          try { frame.contentWindow.postMessage({ type: "tis_set_lang", lang: portalLang }, "*"); } catch (_) {}
+        }
+      }
+
+      function applyPortalLang(lang, broadcastToIframe) {
+        if (lang !== "en" && lang !== "mm") return;
+        portalLang = lang;
+        try { localStorage.setItem("tis_sql_lang", lang); } catch (_) {}
+        document.querySelectorAll("[data-portal-lang]").forEach((btn) => {
+          const active = btn.getAttribute("data-portal-lang") === portalLang;
+          btn.className = active
+            ? "px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition bg-[#1F8A70] text-white shadow-sm"
+            : "px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold transition text-muted hover:text-slate-900 dark:hover:text-white";
+        });
+        const dict = PORTAL_I18N[portalLang] || PORTAL_I18N.mm;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        if (broadcastToIframe) syncIframeLang();
+      }
+
+      document.querySelectorAll("[data-portal-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => applyPortalLang(btn.getAttribute("data-portal-lang"), true));
+      });
+      applyPortalLang(portalLang, false);
+
+      const slideFrameEl = document.getElementById("slideFrame");
+      if (slideFrameEl) {
+        slideFrameEl.addEventListener("load", () => {
+          syncIframeLang();
+          setTimeout(syncIframeLang, 250);
+        });
+      }
+
+      // Mobile Slide-Over Menu Drawer
+      const mobileMenuOverlay = document.getElementById("mobileMenuOverlay");
+      function renderMobileDrawerCurriculum() {
+        const wrap = document.getElementById("mobileDrawerCurriculumWrap");
+        const listEl = document.getElementById("mobileDrawerCurriculumList");
+        if (!wrap || !listEl || !catalog || !catalog.length) return;
+        const solvedSet = new Set([...((dashboard && dashboard.solved_lesson_ids) || []), ...((dashboard && dashboard.solved_practice_ids) || [])]);
+        const items = catalog.filter((x) => (activeReaderKind === "practice" ? x.kind === "practice" : x.kind !== "practice")).slice(0, 40);
+        if (!items.length) { wrap.classList.add("hidden"); return; }
+        wrap.classList.remove("hidden");
+        listEl.innerHTML = items.map((it) => {
+          const isCur = it.lesson_id === activeLessonId;
+          const isDone = solvedSet.has(it.lesson_id);
+          const lockIcon = !it.can_access ? "🔒 " : (isDone ? "✓ " : "");
+          return `<button type="button" data-drawer-lesson="${escHtml(it.lesson_id)}" data-drawer-kind="${it.kind === "practice" ? "practice" : "lesson"}"
+                    class="w-full text-left px-2.5 py-2 rounded-lg text-[11px] truncate transition ${isCur ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold" : "hover:bg-slate-100 dark:hover:bg-slate-800"}">
+                    <span class="${isDone ? "text-emerald-600 dark:text-emerald-400 font-bold" : ""}">${lockIcon}</span>${escHtml(it.title_en || it.lesson_id)}
+                  </button>`;
+        }).join("");
+        listEl.querySelectorAll("[data-drawer-lesson]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            closeMobileMenu();
+            openItemInReader(btn.getAttribute("data-drawer-lesson"), btn.getAttribute("data-drawer-kind"));
+          });
+        });
+      }
+      function openMobileMenu() {
+        renderMobileDrawerCurriculum();
+        if (mobileMenuOverlay) mobileMenuOverlay.classList.remove("hidden");
+      }
+      function closeMobileMenu() {
+        if (mobileMenuOverlay) mobileMenuOverlay.classList.add("hidden");
+      }
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileMenuCloseBtn = document.getElementById("mobileMenuCloseBtn");
+      if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", openMobileMenu);
+      if (mobileMenuCloseBtn) mobileMenuCloseBtn.addEventListener("click", closeMobileMenu);
+      if (mobileMenuOverlay) mobileMenuOverlay.addEventListener("click", (e) => { if (e.target === mobileMenuOverlay) closeMobileMenu(); });
+      document.querySelectorAll("[data-mobile-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeMobileMenu();
+          switchView(btn.getAttribute("data-mobile-nav"));
+        });
+      });
+      const mobileMenuShareBtn = document.getElementById("mobileMenuShareBtn");
+      if (mobileMenuShareBtn) mobileMenuShareBtn.addEventListener("click", () => { closeMobileMenu(); openShareModal(); });
+
+      // Floating Side Feedback Icon (User-Initiated Only)
+      const floatingFbBtn = document.getElementById("floatingFeedbackBtn");
+      if (floatingFbBtn) {
+        floatingFbBtn.addEventListener("click", () => {
+          const item = (activeLessonId && catalog.find((x) => x.lesson_id === activeLessonId)) || {
+            lesson_id: activeLessonId || "SQL_PORTAL",
+            class_code: "SQL_LAB",
+            title_en: activeLessonId ? activeLessonId : "TIS SQL Lab Portal"
+          };
+          openFeedbackModalForLesson(item);
+        });
+      }
+
+      // LRU Slide Cache (Max 6 slides) + Sequential Prev/Next Prefetch (Unlocked Only)
+      const slideCacheOrder = [];
+      let prefetchTimer = null;
+      const prefetchInFlight = new Set();
+
+      function putSlideCacheLru(lessonId, patchedHtml) {
+        slideCache[lessonId] = patchedHtml;
+        const pos = slideCacheOrder.indexOf(lessonId);
+        if (pos !== -1) slideCacheOrder.splice(pos, 1);
+        slideCacheOrder.push(lessonId);
+        while (slideCacheOrder.length > 6) {
+          const oldest = slideCacheOrder.shift();
+          if (oldest && oldest !== activeLessonId) delete slideCache[oldest];
+        }
+      }
+
+      async function prefetchSingleSlide(lessonId) {
+        if (!lessonId || slideCache[lessonId] || prefetchInFlight.has(lessonId)) return;
+        const token = localStorage.getItem("tis_google_token") || "";
+        if (!token) return;
+        prefetchInFlight.add(lessonId);
+        try {
+          const res = await apiPost({ action: "getSqlCourseSlide", lesson_id: lessonId, token, prefetch: true });
+          if (res && res.status === "success" && res.html) {
+            putSlideCacheLru(lessonId, patchSlideLightModeHtml(res.html, lessonId));
+          }
+        } catch (_) {
+        } finally {
+          prefetchInFlight.delete(lessonId);
+        }
+      }
+
+      function scheduleAdjacentPrefetch(lessonId, kind) {
+        if (prefetchTimer) clearTimeout(prefetchTimer);
+        prefetchTimer = setTimeout(async () => {
+          if (activeLessonId !== lessonId) return;
+          const list = catalog.filter((x) => (kind === "practice" ? x.kind === "practice" : x.kind !== "practice"));
+          const idx = list.findIndex((x) => x.lesson_id === lessonId);
+          if (idx === -1) return;
+          const nextItem = list[idx + 1];
+          const prevItem = list[idx - 1];
+          if (nextItem && nextItem.can_access && !slideCache[nextItem.lesson_id]) {
+            await prefetchSingleSlide(nextItem.lesson_id);
+          }
+          if (activeLessonId === lessonId && prevItem && prevItem.can_access && !slideCache[prevItem.lesson_id]) {
+            await prefetchSingleSlide(prevItem.lesson_id);
+          }
+        }, 2000);
+      }
+
+      // Instant Login Cache (Stale-While-Revalidate) Helpers
+      const PORTAL_CACHE_KEY = "tis_sql_portal_swr_v1";
+      function getTokenFingerprint(tok) {
+        return tok ? String(tok).slice(-16) : "";
+      }
+      function readPortalCache(token) {
+        try {
+          const raw = localStorage.getItem(PORTAL_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.fp !== getTokenFingerprint(token)) return null;
+          if (!parsed.dashboard || !Array.isArray(parsed.catalog)) return null;
+          // Valid for 12 hours for instant open (always revalidated silently in background)
+          if (Date.now() - (parsed.ts || 0) > 12 * 60 * 60 * 1000) return null;
+          return parsed;
+        } catch (_) { return null; }
+      }
+      function writePortalCache(token, cat, dash) {
+        try {
+          localStorage.setItem(PORTAL_CACHE_KEY, JSON.stringify({
+            fp: getTokenFingerprint(token),
+            catalog: cat,
+            dashboard: dash,
+            ts: Date.now()
+          }));
+        } catch (_) {}
+      }
+      function clearPortalCache() {
+        try { localStorage.removeItem(PORTAL_CACHE_KEY); } catch (_) {}
+      }
+
+      function routeAfterBootstrap(targetView, reopenLessonId) {
+        if (floatingFbBtn) floatingFbBtn.classList.remove("hidden");
+        const urlParams = new URLSearchParams(window.location.search);
+        const deepPq = urlParams.get("pq") || sessionStorage.getItem("tis_pending_pq") || "";
+        const deepLesson = urlParams.get("lesson") || sessionStorage.getItem("tis_pending_lesson") || "";
+        if (targetView === "reader" && reopenLessonId) {
+          openItemInReader(reopenLessonId, activeReaderKind);
+        } else if (deepPq && catalog.some((x) => x.lesson_id === deepPq)) {
+          try { sessionStorage.removeItem("tis_pending_pq"); } catch (_) {}
+          openItemInReader(deepPq, "practice");
+        } else if (deepLesson && catalog.some((x) => x.lesson_id === deepLesson)) {
+          try { sessionStorage.removeItem("tis_pending_lesson"); } catch (_) {}
+          openItemInReader(deepLesson, "lesson");
+        } else {
+          switchView(targetView || "profile");
+        }
+      }
+
+      // ---- Bootstrap Portal (Instant SWR Cache + Silent Background Revalidation) ----
       async function bootstrapPortal(targetView, reopenLessonId) {
-        switchView("loading");
         const token = localStorage.getItem("tis_google_token") || "";
         if (!token) {
+          clearPortalCache();
+          if (floatingFbBtn) floatingFbBtn.classList.add("hidden");
           dashboard = null;
           switchView("login");
           renderGoogleLoginButton();
           return;
         }
+
+        // 1. Instant 0ms render from local cache for returning logged-in users
+        const cached = readPortalCache(token);
+        let renderedFromCache = false;
+        if (cached) {
+          catalog = cached.catalog;
+          dashboard = cached.dashboard;
+          renderedFromCache = true;
+          routeAfterBootstrap(targetView, reopenLessonId);
+        } else {
+          switchView("loading");
+        }
+
+        // 2. Live fetch (or silent background revalidation if already rendered from cache)
         try {
           const [catRes, dashRes] = await Promise.all([
             apiPost({ action: "getSqlCourseCatalog", token }),
             apiPost({ action: "getSqlUserDashboard", token })
           ]);
           if (!dashRes || dashRes.status !== "success") {
+            clearPortalCache();
+            if (floatingFbBtn) floatingFbBtn.classList.add("hidden");
             dashboard = null;
             switchView("login");
             renderGoogleLoginButton();
@@ -2096,24 +2918,28 @@
           }
           catalog = (catRes && catRes.catalog) || [];
           dashboard = dashRes;
-          const urlParams = new URLSearchParams(window.location.search);
-          const deepPq = urlParams.get("pq") || sessionStorage.getItem("tis_pending_pq") || "";
-          const deepLesson = urlParams.get("lesson") || sessionStorage.getItem("tis_pending_lesson") || "";
-          if (targetView === "reader" && reopenLessonId) {
-            openItemInReader(reopenLessonId, activeReaderKind);
-          } else if (deepPq && catalog.some((x) => x.lesson_id === deepPq)) {
-            try { sessionStorage.removeItem("tis_pending_pq"); } catch (_) {}
-            openItemInReader(deepPq, "practice");
-          } else if (deepLesson && catalog.some((x) => x.lesson_id === deepLesson)) {
-            try { sessionStorage.removeItem("tis_pending_lesson"); } catch (_) {}
-            openItemInReader(deepLesson, "lesson");
+          writePortalCache(token, catalog, dashboard);
+
+          if (!renderedFromCache) {
+            routeAfterBootstrap(targetView, reopenLessonId);
           } else {
-            switchView(targetView || "profile");
+            // Silently refresh active view without reloading iframe or interrupting user
+            if (currentView === "reader") {
+              renderReaderSidebar();
+            } else if (currentView === "profile") {
+              renderProfileView();
+            } else if (currentView === "learn") {
+              renderLearnView();
+            } else if (currentView === "practice") {
+              renderPracticeView();
+            }
           }
         } catch (err) {
-          dashboard = null;
-          switchView("login");
-          renderGoogleLoginButton();
+          if (!renderedFromCache) {
+            dashboard = null;
+            switchView("login");
+            renderGoogleLoginButton();
+          }
         }
       }
 
